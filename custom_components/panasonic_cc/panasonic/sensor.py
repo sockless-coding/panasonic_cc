@@ -175,6 +175,35 @@ HEATING_POWER_DESCRIPTION = PanasonicEnergySensorEntityDescription(
     native_unit_of_measurement="W",
     get_state=lambda energy: energy.heating_power
 )
+# airQuality codes, from the AirQuality enum in the Comfort Cloud app.
+# 0 means the unit has no air quality sensor. The app hides the reading
+# for 2 (dust sensor off) and 4 (IAQ sensor off); we report "sensor_off".
+AIR_QUALITY_NONE = 0
+AIR_QUALITY_STATES: dict[int, str] = {
+    1: "clean",
+    2: "sensor_off",
+    3: "dirty",
+    4: "sensor_off",
+    5: "initializing",
+    6: "excellent",
+    7: "fair",
+    8: "poor",
+}
+AIR_QUALITY_DESCRIPTION = PanasonicSensorEntityDescription(
+    key="air_quality",
+    translation_key="air_quality",
+    name="Air Quality",
+    device_class=SensorDeviceClass.ENUM,
+    options=list(dict.fromkeys(AIR_QUALITY_STATES.values())),
+    state_class=None,
+    native_unit_of_measurement=None,
+    get_state=lambda device: AIR_QUALITY_STATES.get(device.parameters.air_quality),
+)
+
+
+def has_air_quality_sensor(device: PanasonicDevice) -> bool:
+    """Units without an air quality sensor always report 0."""
+    return device.parameters.air_quality != AIR_QUALITY_NONE
 
 
 def create_zone_temperature_description(zone: PanasonicDeviceZone):
@@ -205,6 +234,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
         entities.append(PanasonicSensorEntity(coordinator, DATA_AGE_DESCRIPTION))
         entities.append(PanasonicSensorEntity(coordinator, DATA_MODE_DESCRIPTION))
         entities.append(PanasonicConnectionStatusSensor(coordinator))
+        if has_air_quality_sensor(coordinator.device):
+            entities.append(PanasonicSensorEntity(coordinator, AIR_QUALITY_DESCRIPTION))
         if coordinator.device.has_zones:
             for zone in coordinator.device.parameters.zones:
                 entities.append(PanasonicSensorEntity(

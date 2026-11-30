@@ -13,7 +13,9 @@ from custom_components.panasonic_cc.panasonic.number import (
     create_zone_damper_description,
 )
 from custom_components.panasonic_cc.panasonic.sensor import (
+    AIR_QUALITY_DESCRIPTION,
     create_zone_temperature_description,
+    has_air_quality_sensor,
 )
 from custom_components.panasonic_cc.panasonic.switch import (
     CLOTHES_DRYING_DESCRIPTION,
@@ -70,6 +72,33 @@ def test_iautox_state(power, iautox, mode, expected: bool) -> None:
     """iAUTO-X is only on while the unit runs in auto with iAUTO-X set."""
     device = make_device(power=power, iautox_mode=iautox, mode=mode)
     assert IAUTOX_DESCRIPTION.get_state(device) is expected
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        (1, "clean"),
+        (2, "sensor_off"),
+        (3, "dirty"),
+        (4, "sensor_off"),
+        (5, "initializing"),
+        (6, "excellent"),
+        (7, "fair"),
+        (8, "poor"),
+        (99, None),
+    ],
+)
+def test_air_quality_state(code: int, expected: str | None) -> None:
+    """Air quality codes map to the app's levels; unknown codes are unknown."""
+    state = AIR_QUALITY_DESCRIPTION.get_state(make_device(air_quality=code))
+    assert state == expected
+    assert state is None or state in AIR_QUALITY_DESCRIPTION.options
+
+
+@pytest.mark.parametrize(("code", "expected"), [(0, False), (2, True), (6, True)])
+def test_air_quality_sensor_presence(code: int, expected: bool) -> None:
+    """Only units reporting a non-zero code get the air quality entity."""
+    assert has_air_quality_sensor(make_device(air_quality=code)) is expected
 
 
 @pytest.mark.parametrize(
