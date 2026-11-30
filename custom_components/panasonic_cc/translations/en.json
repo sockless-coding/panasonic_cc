@@ -237,6 +237,18 @@
           "authentication_error": "Authentication Error"
         }
       },
+      "air_quality": {
+        "name": "Air Quality",
+        "state": {
+          "clean": "Clean",
+          "dirty": "Dirty",
+          "sensor_off": "Sensor off",
+          "initializing": "Initializing",
+          "excellent": "Excellent",
+          "fair": "Fair",
+          "poor": "Poor"
+        }
+      },
       "hpu_operation_status": {
         "name": "Heat Pump Status",
         "state": {

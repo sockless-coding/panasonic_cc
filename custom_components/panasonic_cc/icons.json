@@ -46,6 +46,18 @@
         }
       },
       "sensor": {
+        "air_quality": {
+          "default": "mdi:air-filter",
+          "state": {
+            "clean": "mdi:leaf",
+            "dirty": "mdi:alert-circle-outline",
+            "sensor_off": "mdi:eye-off-outline",
+            "initializing": "mdi:timer-sand",
+            "excellent": "mdi:emoticon-happy-outline",
+            "fair": "mdi:emoticon-neutral-outline",
+            "poor": "mdi:emoticon-sad-outline"
+          }
+        },
         "connection_status": {
           "state": {
             "connected": "mdi:network",
