@@ -234,10 +234,12 @@ class AquareaClimateEntity(NativeTemperatureCompat, AquareaDataEntity, ClimateEn
 
     async def async_turn_off(self) -> None:
         """Turn the climate entity's zone off."""
-        await self.coordinator.api_client.set_aquarea_zone_operation_status(
+        # Send the full state (unit, every zone and the tank). The cloud
+        # ignores a zone-only off request while the tank is on (#539, #541).
+        await self.coordinator.api_client.set_aquarea_operation_state(
             self.coordinator.device,
-            self.entity_description.zone_id,
-            AquareaOperationStatus.Off,
+            zone_id=self.entity_description.zone_id,
+            zone_status=AquareaOperationStatus.Off,
         )
         self._attr_hvac_mode = HVACMode.OFF
         self.async_write_ha_state()
