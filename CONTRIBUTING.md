@@ -13,10 +13,10 @@ Github is used to host code, to track issues and feature requests, as well as ac
 
 Pull requests are the best way to propose changes to the codebase.
 
-1. Fork the repo and create your branch from `main`.
+1. Fork the repo and create your branch from `master`.
 2. If you've changed something, update the documentation.
-3. Make sure your code lints (using `scripts/lint`).
-4. Test you contribution.
+3. Follow the coding style below.
+4. Run the unit tests described below.
 5. Issue that pull request!
 
 ## Any contributions you make will be under the MIT Software License
@@ -74,13 +74,11 @@ The same tests run on every push and pull request in GitHub Actions.
 
 ### Running Home Assistant
 
-This custom component is based on [integration_blueprint template](https://github.com/ludeeus/integration_blueprint).
-
-It comes with development environment in a container, easy to launch
-if you use Visual Studio Code. With this container you will have a stand alone
-Home Assistant instance running and already configured with the included
-[`configuration.yaml`](./config/configuration.yaml)
-file.
+To try changes in a test Home Assistant instance, copy the checkout’s
+[`custom_components/panasonic_cc`](custom_components/panasonic_cc) directory to
+`<config>/custom_components/panasonic_cc` in that instance, then restart it.
+Follow the [setup instructions](README.md#set-up-the-integration) to add the integration.
+After editing the checkout, copy the updated files and restart the test instance again.
 
 ## License
 
