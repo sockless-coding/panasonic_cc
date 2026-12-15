@@ -32,6 +32,10 @@ CONF_FORCE_ENABLE_NANOE = "force_enable_nanoe"
 DEFAULT_FORCE_ENABLE_NANOE = False
 CONF_AUTO_POWER_ON = "auto_power_on"
 DEFAULT_AUTO_POWER_ON = True
+# Indoor units that share one outdoor unit (multi-split): a list of groups,
+# each a list of device ids. Stored in the entry options.
+CONF_OUTDOOR_UNITS = "outdoor_units"
+MAX_OUTDOOR_UNIT_GROUPS = 3
 
 # Service definitions
 SERVICE_SET_SWING_LR_MODE = "set_horizontal_swing_mode"

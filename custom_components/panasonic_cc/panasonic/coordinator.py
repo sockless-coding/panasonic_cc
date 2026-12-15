@@ -413,6 +413,46 @@ class PanasonicDeviceEnergyCoordinator(DataUpdateCoordinator[int]):
             )
 
 
+class PanasonicOutdoorUnitEnergyCoordinator(PanasonicDeviceEnergyCoordinator):
+    """Energy coordinator for an outdoor unit shared by several indoor units.
+
+    On a multi-split system the cloud reports the consumption of the whole
+    outdoor unit for every indoor unit. Polling one member gives the total, so
+    the group is exposed once, as its own device, instead of once per member.
+    """
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config: dict,
+        api_client: ApiClient,
+        device_info: PanasonicDeviceInfo,
+        group_id: str,
+        group_name: str,
+    ) -> None:
+        """Initialize the coordinator with the first member as data source."""
+        super().__init__(hass, config, api_client, device_info)
+        self._group_id = group_id
+        self._group_name = group_name
+        self.name = f"Panasonic Energy Coordinator ({group_name})"
+
+    @property
+    def device_id(self) -> str:
+        """Return the id of the outdoor unit device."""
+        return self._group_id
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return device information for the outdoor unit."""
+        return DeviceInfo(
+            identifiers={(DOMAIN, self._group_id)},
+            manufacturer=MANUFACTURER,
+            model=self._device_info.model,
+            name=self._group_name,
+            sw_version=self._api_client.app_version,
+        )
+
+
 class PanasonicWeeklyTimerCoordinator(DataUpdateCoordinator[int]):
     """Weekly timer (weekly schedule) coordinator for an air conditioner.
 

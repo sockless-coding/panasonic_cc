@@ -10,6 +10,12 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from aio_panasonic_comfort_cloud import ApiClient, MFARequiredError
 from aio_panasonic_comfort_cloud.exceptions import AgreementNotAcceptedError
@@ -21,7 +27,9 @@ from .const import (
     CONF_ENERGY_FETCH_INTERVAL,
     CONF_FORCE_ENABLE_NANOE,
     CONF_FORCE_OUTSIDE_SENSOR,
+    CONF_OUTDOOR_UNITS,
     CONF_USE_PANASONIC_PRESET_NAMES,
+    DATA_COORDINATORS,
     DEFAULT_AUTO_POWER_ON,
     DEFAULT_DEVICE_FETCH_INTERVAL,
     DEFAULT_ENABLE_DAILY_ENERGY_SENSOR,
@@ -29,6 +37,7 @@ from .const import (
     DEFAULT_FORCE_ENABLE_NANOE,
     DEFAULT_USE_PANASONIC_PRESET_NAMES,
     DOMAIN,
+    MAX_OUTDOOR_UNIT_GROUPS,
 )
 from .token_storage import async_remove_token_file, get_token_file
 
@@ -418,19 +427,56 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         """Initialize options flow."""
         self._config_entry = config_entry
+        self._options: dict[str, Any] = {}
+
+    def _device_choices(self) -> list[SelectOptionDict]:
+        """Return the air conditioners that can be put in an outdoor unit group."""
+        coordinators = self.hass.data.get(DOMAIN, {}).get(DATA_COORDINATORS, [])
+        return [
+            SelectOptionDict(value=coordinator.device_id, label=coordinator._device_info.name)
+            for coordinator in coordinators
+        ]
+
+    async def async_step_outdoor_units(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Let the user group indoor units that share one outdoor unit."""
+        field_names = [f"outdoor_unit_{n}" for n in range(1, MAX_OUTDOOR_UNIT_GROUPS + 1)]
+        if user_input is not None:
+            groups = [user_input[name] for name in field_names if len(user_input.get(name, [])) >= 2]
+            return self.async_create_entry(
+                title="",
+                data={**self._options, CONF_OUTDOOR_UNITS: groups},
+            )
+
+        saved = self._config_entry.options.get(CONF_OUTDOOR_UNITS, [])
+        selector = SelectSelector(
+            SelectSelectorConfig(
+                options=self._device_choices(),
+                multiple=True,
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
+        return self.async_show_form(
+            step_id="outdoor_units",
+            data_schema=vol.Schema({
+                vol.Optional(
+                    name,
+                    description={"suggested_value": saved[index] if index < len(saved) else []},
+                ): selector
+                for index, name in enumerate(field_names)
+            }),
+        )
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         """Manage the options."""
         if user_input is not None:
-            return self.async_create_entry(
-                title="",
-                data={
-                    **self._config_entry.options,
-                    **user_input,
-                },
-            )
+            self._options = {**self._config_entry.options, **user_input}
+            if len(self._device_choices()) >= 2:
+                return await self.async_step_outdoor_units()
+            return self.async_create_entry(title="", data=self._options)
 
         return self.async_show_form(
             step_id="init",
