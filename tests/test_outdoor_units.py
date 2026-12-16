@@ -10,9 +10,10 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.panasonic_cc.const import (
-    CONF_OUTDOOR_UNITS,
+    CONF_MULTISPLITTER_UNITS,
     DATA_COORDINATORS,
     DOMAIN,
+    SUBENTRY_MULTISPLITTER,
 )
 from custom_components.panasonic_cc.panasonic import build_outdoor_unit_groups
 from custom_components.panasonic_cc.panasonic.coordinator import (
@@ -41,36 +42,36 @@ def test_no_groups_configured() -> None:
 
 def test_group_members_are_resolved() -> None:
     """A group lists the devices it names, in the configured order."""
-    groups = build_outdoor_unit_groups([["b", "a", "c"]], DEVICES)
+    groups = build_outdoor_unit_groups([("Upstairs", ["b", "a", "c"])], DEVICES)
 
     assert len(groups) == 1
     group_id, name, members = groups[0]
     assert group_id == "outdoor-a"
-    assert name == "Outdoor unit 1"
+    assert name == "Upstairs"
     assert [member.id for member in members] == ["b", "a", "c"]
 
 
 def test_unknown_devices_are_ignored() -> None:
     """Devices that are gone from the account are skipped."""
-    groups = build_outdoor_unit_groups([["a", "gone", "b"]], DEVICES)
+    groups = build_outdoor_unit_groups([("G", ["a", "gone", "b"])], DEVICES)
 
     assert [member.id for member in groups[0][2]] == ["a", "b"]
 
 
 def test_group_needs_two_members() -> None:
     """A single unit is not a shared outdoor unit."""
-    assert build_outdoor_unit_groups([["a"], ["b", "gone"]], DEVICES) == []
+    assert build_outdoor_unit_groups([("G", ["a"]), ("H", ["b", "gone"])], DEVICES) == []
 
 
 def test_device_joins_only_the_first_group() -> None:
     """A device listed twice stays in the first group."""
-    groups = build_outdoor_unit_groups([["a", "b"], ["b", "c"], ["c", "d"]], DEVICES)
+    groups = build_outdoor_unit_groups([("One", ["a", "b"]), ("Two", ["b", "c"]), ("Three", ["c", "d"])], DEVICES)
 
     assert [[member.id for member in members] for _, _, members in groups] == [
         ["a", "b"],
         ["c", "d"],
     ]
-    assert [name for _, name, _ in groups] == ["Outdoor unit 1", "Outdoor unit 2"]
+    assert [name for _, name, _ in groups] == ["One", "Three"]
 
 
 def test_outdoor_unit_coordinator_is_its_own_device(hass: HomeAssistant) -> None:
@@ -87,10 +88,10 @@ def test_outdoor_unit_coordinator_is_its_own_device(hass: HomeAssistant) -> None
     assert "Outdoor unit 1" in coordinator.name
 
 
-async def test_options_flow_groups_units(hass: HomeAssistant) -> None:
-    """The options flow offers the devices and stores the groups."""
+def _entry_with_devices(hass: HomeAssistant, **kwargs) -> MockConfigEntry:
+    """Return a loaded-looking entry whose coordinators know DEVICES."""
     entry = MockConfigEntry(
-        domain=DOMAIN, data={}, options={}, version=3, minor_version=1
+        domain=DOMAIN, data={}, version=3, minor_version=1, **kwargs
     )
     entry.add_to_hass(hass)
     hass.data[DOMAIN] = {
@@ -99,49 +100,91 @@ async def test_options_flow_groups_units(hass: HomeAssistant) -> None:
             for device in DEVICES
         ]
     }
+    return entry
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
-    assert result["step_id"] == "outdoor_units"
-    # Energy sensors are off by default, so the page warns about it.
+
+async def test_subentry_flow_adds_multisplitters(hass: HomeAssistant) -> None:
+    """Each multisplitter is a subentry, and its units are not offered again."""
+    entry = _entry_with_devices(hass)
+
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_MULTISPLITTER), context={"source": "user"}
+    )
+    assert result["step_id"] == "user"
+    # Energy sensors are off by default, so the form warns about it.
     assert "turned off" in result["description_placeholders"]["energy_notice"]
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {"outdoor_unit": ["a", "b"], "add_another_group": True},
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"name": "Upstairs", "units": ["a", "b"]}
     )
-    # A second group page opens and no longer offers the grouped units.
-    assert result["step_id"] == "outdoor_units"
-    offered = [o["value"] for o in result["data_schema"].schema["outdoor_unit"].config["options"]]
-    assert "a" not in offered and "b" not in offered
-
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"outdoor_unit": ["c", "d"]}
-    )
-
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_OUTDOOR_UNITS] == [["a", "b"], ["c", "d"]]
+    assert result["title"] == "Upstairs"
+    assert result["data"] == {CONF_MULTISPLITTER_UNITS: ["a", "b"]}
 
-
-async def test_options_flow_skips_grouping_with_one_device(
-    hass: HomeAssistant,
-) -> None:
-    """With a single unit there is nothing to group."""
-    entry = MockConfigEntry(
-        domain=DOMAIN, data={}, options={}, version=3, minor_version=1
+    second = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_MULTISPLITTER), context={"source": "user"}
     )
-    entry.add_to_hass(hass)
-    hass.data[DOMAIN] = {
-        DATA_COORDINATORS: [
-            SimpleNamespace(device_id="a", _device_info=DEVICES[0])
-        ]
-    }
+    offered = [
+        option["value"]
+        for option in second["data_schema"].schema["units"].config["options"]
+    ]
+    assert offered == ["c", "d"]
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    result = await hass.config_entries.subentries.async_configure(
+        second["flow_id"], {"units": ["c", "d"]}
+    )
+    assert result["title"] == "Multisplitter 2"
 
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert CONF_OUTDOOR_UNITS not in result["data"]
+
+async def test_subentry_flow_needs_two_units(hass: HomeAssistant) -> None:
+    """A single indoor unit is not a multisplitter."""
+    entry = _entry_with_devices(hass)
+
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_MULTISPLITTER), context={"source": "user"}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"units": ["a"]}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"units": "select_two_units"}
+
+
+async def test_subentry_flow_reconfigure(hass: HomeAssistant) -> None:
+    """A multisplitter can be changed and may keep its own units."""
+    from homeassistant.config_entries import ConfigSubentryData
+
+    entry = _entry_with_devices(
+        hass,
+        subentries_data=[
+            ConfigSubentryData(
+                data={CONF_MULTISPLITTER_UNITS: ["a", "b"]},
+                subentry_id="one",
+                subentry_type=SUBENTRY_MULTISPLITTER,
+                title="Upstairs",
+                unique_id=None,
+            )
+        ],
+    )
+
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_MULTISPLITTER),
+        context={"source": "reconfigure", "subentry_id": "one"},
+    )
+    offered = [
+        option["value"]
+        for option in result["data_schema"].schema["units"].config["options"]
+    ]
+    assert "a" in offered and "b" in offered
+
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"name": "Downstairs", "units": ["a", "b", "c"]}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    subentry = entry.subentries["one"]
+    assert subentry.title == "Downstairs"
+    assert subentry.data[CONF_MULTISPLITTER_UNITS] == ["a", "b", "c"]
 
 
 async def test_setup_creates_one_energy_coordinator_per_outdoor_unit(
@@ -158,13 +201,21 @@ async def test_setup_creates_one_energy_coordinator_per_outdoor_unit(
     )
     from custom_components.panasonic_cc.panasonic import async_setup_panasonic
 
+    from homeassistant.config_entries import ConfigSubentryData
+
     entry = MockConfigEntry(
         domain=DOMAIN,
         data={},
-        options={
-            CONF_ENABLE_DAILY_ENERGY_SENSOR: True,
-            CONF_OUTDOOR_UNITS: [["a", "b", "c"]],
-        },
+        options={CONF_ENABLE_DAILY_ENERGY_SENSOR: True},
+        subentries_data=[
+            ConfigSubentryData(
+                data={CONF_MULTISPLITTER_UNITS: ["a", "b", "c"]},
+                subentry_id="one",
+                subentry_type=SUBENTRY_MULTISPLITTER,
+                title="Upstairs",
+                unique_id=None,
+            )
+        ],
         version=3,
         minor_version=1,
     )

@@ -14,7 +14,8 @@ from ..const import (
     CONF_DEVICE_FETCH_INTERVAL,
     CONF_ENABLE_DAILY_ENERGY_SENSOR,
     CONF_ENERGY_FETCH_INTERVAL,
-    CONF_OUTDOOR_UNITS,
+    CONF_MULTISPLITTER_UNITS,
+    SUBENTRY_MULTISPLITTER,
     DEFAULT_DEVICE_FETCH_INTERVAL,
     DEFAULT_ENABLE_DAILY_ENERGY_SENSOR,
     DEFAULT_ENERGY_FETCH_INTERVAL,
@@ -43,19 +44,20 @@ PLATFORMS = [
 
 
 def build_outdoor_unit_groups(
-    configured: list[list[str]] | None,
+    configured: list[tuple[str, list[str]]] | None,
     devices: list[PanasonicDeviceInfo],
 ) -> list[tuple[str, str, list[PanasonicDeviceInfo]]]:
     """Resolve the configured outdoor unit groups against the known devices.
 
-    Returns (group id, group name, members) per group. Unknown device ids are
+    `configured` holds (name, device ids) per multisplitter. Returns
+    (group id, group name, members) per group. Unknown device ids are
     ignored, a device belongs to the first group that lists it, and a group
     that is left with fewer than two members is dropped.
     """
     by_id = {device.id: device for device in devices}
     used: set[str] = set()
     groups: list[tuple[str, str, list[PanasonicDeviceInfo]]] = []
-    for ids in configured or []:
+    for name, ids in configured or []:
         members = []
         for device_id in ids:
             if device_id in by_id and device_id not in used:
@@ -65,7 +67,7 @@ def build_outdoor_unit_groups(
             used.difference_update(member.id for member in members)
             continue
         group_id = f"outdoor-{min(member.id for member in members)}"
-        groups.append((group_id, f"Outdoor unit {len(groups) + 1}", members))
+        groups.append((group_id, name, members))
     return groups
 
 
@@ -91,7 +93,12 @@ async def async_setup_panasonic(
     energy_coordinators: list[PanasonicDeviceEnergyCoordinator] = []
 
     outdoor_groups = build_outdoor_unit_groups(
-        entry.options.get(CONF_OUTDOOR_UNITS), devices
+        [
+            (subentry.title, list(subentry.data.get(CONF_MULTISPLITTER_UNITS, [])))
+            for subentry in entry.subentries.values()
+            if subentry.subentry_type == SUBENTRY_MULTISPLITTER
+        ],
+        devices,
     )
     grouped_ids = {member.id for _, _, members in outdoor_groups for member in members}
 

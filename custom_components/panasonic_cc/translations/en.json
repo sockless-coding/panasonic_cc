@@ -61,26 +61,49 @@
       "reconfigure_successful": "Re-configuration was successful."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Add multisplitter"
+      },
+      "entry_type": "Multisplitter",
+      "step": {
+        "user": {
+          "title": "Add multisplitter",
+          "description": "A multisplitter is several indoor units connected to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that share one outdoor unit to show their energy once, on a multisplitter device. Units that always show the same daily energy usually share an outdoor unit. For a second outdoor unit, add another multisplitter.\n\n{energy_notice}",
+          "data": {
+            "name": "Name (optional)",
+            "units": "Indoor units"
+          }
+        },
+        "reconfigure": {
+          "title": "Change multisplitter",
+          "description": "Select the indoor units that share one outdoor unit.\n\n{energy_notice}",
+          "data": {
+            "name": "Name",
+            "units": "Indoor units"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Select at least two indoor units."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplitter updated."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {
-        "description": "Grouping indoor units that share an outdoor unit is on the next page. It needs the daily energy sensors and a restart of Home Assistant.",
         "data": {
           "force_outside_sensor": "Force outside sensor",
-          "enable_daily_energy_sensor": "Enable daily energy sensors (required for shared outdoor units, requires restart)",
+          "enable_daily_energy_sensor": "Enable daily energy sensors (requires restart)",
           "force_enable_nanoe": "Enable Nanoe switch for all devices (requires restart)",
           "use_panasonic_preset_names": "Use 'Quiet' and 'Powerful' instead of 'Eco' and 'Boost' Presets (requires restart)",
           "auto_power_on": "Automatically power on device when changing settings (requires restart)",
           "device_fetch_interval": "Device fetch interval (seconds)",
           "energy_fetch_interval": "Energy fetch interval (seconds)"
-        }
-      },
-      "outdoor_units": {
-        "title": "Shared outdoor units (group {group_number})",
-        "description": "Some systems connect several indoor units to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that are connected to the same outdoor unit to show their energy once, on an outdoor unit device. Units on different outdoor units go in separate groups: tick \"Add another group\" for each extra outdoor unit. Leave the selection empty if you have no shared outdoor unit. Units that always show the same daily energy usually share an outdoor unit.\n\n{energy_notice}**Restart Home Assistant after saving** for the change to take effect.",
-        "data": {
-          "outdoor_unit": "Indoor units that share one outdoor unit",
-          "add_another_group": "Add another group"
         }
       }
     }

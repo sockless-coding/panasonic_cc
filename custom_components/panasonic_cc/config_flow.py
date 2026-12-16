@@ -27,9 +27,7 @@ from .const import (
     CONF_ENERGY_FETCH_INTERVAL,
     CONF_FORCE_ENABLE_NANOE,
     CONF_FORCE_OUTSIDE_SENSOR,
-    CONF_ADD_ANOTHER_GROUP,
-    CONF_OUTDOOR_UNIT_GROUP,
-    CONF_OUTDOOR_UNITS,
+    CONF_MULTISPLITTER_UNITS,
     CONF_USE_PANASONIC_PRESET_NAMES,
     DATA_COORDINATORS,
     DEFAULT_AUTO_POWER_ON,
@@ -39,6 +37,7 @@ from .const import (
     DEFAULT_FORCE_ENABLE_NANOE,
     DEFAULT_USE_PANASONIC_PRESET_NAMES,
     DOMAIN,
+    SUBENTRY_MULTISPLITTER,
 )
 from .token_storage import async_remove_token_file, get_token_file
 
@@ -67,6 +66,14 @@ class FlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         # step and the "agreements" step.
         self._pending_api: ApiClient | None = None
         self._pending_agreements: list[dict[str, Any]] | None = None
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: config_entries.ConfigEntry
+    ) -> dict[str, type[config_entries.ConfigSubentryFlow]]:
+        """Return the subentry types: one per multisplitter."""
+        return {SUBENTRY_MULTISPLITTER: MultisplitterSubentryFlow}
 
     @staticmethod
     @callback
@@ -428,86 +435,19 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         """Initialize options flow."""
         self._config_entry = config_entry
-        self._options: dict[str, Any] = {}
-        self._groups: list[list[str]] = []
-
-    def _free_choices(self) -> list[SelectOptionDict]:
-        """Return the air conditioners that are not in a group yet."""
-        used = {device_id for group in self._groups for device_id in group}
-        return [choice for choice in self._device_choices() if choice["value"] not in used]
-
-    def _device_choices(self) -> list[SelectOptionDict]:
-        """Return the air conditioners that can be put in an outdoor unit group."""
-        coordinators = self.hass.data.get(DOMAIN, {}).get(DATA_COORDINATORS, [])
-        return [
-            SelectOptionDict(value=coordinator.device_id, label=coordinator._device_info.name)
-            for coordinator in coordinators
-        ]
-
-    async def async_step_outdoor_units(
-        self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        """Let the user group indoor units that share one outdoor unit.
-
-        One group is entered per page; ticking "add another group" shows the
-        page again for the next group, so the number of groups is not limited.
-        """
-        if user_input is not None:
-            selected = user_input.get(CONF_OUTDOOR_UNIT_GROUP, [])
-            if len(selected) >= 2:
-                self._groups.append(selected)
-            if user_input.get(CONF_ADD_ANOTHER_GROUP) and len(self._free_choices()) >= 2:
-                return await self.async_step_outdoor_units()
-            return self.async_create_entry(
-                title="",
-                data={**self._options, CONF_OUTDOOR_UNITS: self._groups},
-            )
-
-        saved = self._config_entry.options.get(CONF_OUTDOOR_UNITS, [])
-        position = len(self._groups)
-        suggested = saved[position] if position < len(saved) else []
-        selector = SelectSelector(
-            SelectSelectorConfig(
-                options=self._free_choices(),
-                multiple=True,
-                mode=SelectSelectorMode.DROPDOWN,
-            )
-        )
-        energy_enabled = self._options.get(
-            CONF_ENABLE_DAILY_ENERGY_SENSOR, DEFAULT_ENABLE_DAILY_ENERGY_SENSOR
-        )
-        energy_notice = "" if energy_enabled else (
-            "**The daily energy sensors are turned off, so grouping has no effect. "
-            "Close this dialog, turn on \"Enable daily energy sensors\" and open the "
-            "options again.**\n\n"
-        )
-        return self.async_show_form(
-            step_id="outdoor_units",
-            description_placeholders={
-                "energy_notice": energy_notice,
-                "group_number": str(position + 1),
-            },
-            data_schema=vol.Schema({
-                vol.Optional(
-                    CONF_OUTDOOR_UNIT_GROUP,
-                    description={"suggested_value": suggested},
-                ): selector,
-                vol.Optional(
-                    CONF_ADD_ANOTHER_GROUP,
-                    default=position + 1 < len(saved),
-                ): bool,
-            }),
-        )
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         """Manage the options."""
         if user_input is not None:
-            self._options = {**self._config_entry.options, **user_input}
-            if len(self._device_choices()) >= 2:
-                return await self.async_step_outdoor_units()
-            return self.async_create_entry(title="", data=self._options)
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self._config_entry.options,
+                    **user_input,
+                },
+            )
 
         return self.async_show_form(
             step_id="init",
@@ -555,4 +495,116 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                     ),
                 ): vol.All(vol.Coerce(int), vol.Range(min=10, max=600)),
             }),
+        )
+
+
+class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
+    """Add or change a multisplitter: indoor units that share one outdoor unit.
+
+    On such a system the cloud reports the energy use of the whole outdoor
+    unit for every indoor unit. A multisplitter shows that energy once, on its
+    own device, instead of once per indoor unit.
+    """
+
+    def _taken_by_others(self, current_id: str | None) -> set[str]:
+        """Return the indoor units that belong to another multisplitter."""
+        entry = self._get_entry()
+        return {
+            device_id
+            for subentry_id, subentry in entry.subentries.items()
+            if subentry.subentry_type == SUBENTRY_MULTISPLITTER
+            and subentry_id != current_id
+            for device_id in subentry.data.get(CONF_MULTISPLITTER_UNITS, [])
+        }
+
+    def _choices(self, current_id: str | None) -> list[SelectOptionDict]:
+        """Return the air conditioners that can still join this multisplitter."""
+        taken = self._taken_by_others(current_id)
+        coordinators = self.hass.data.get(DOMAIN, {}).get(DATA_COORDINATORS, [])
+        return [
+            SelectOptionDict(value=coordinator.device_id, label=coordinator._device_info.name)
+            for coordinator in coordinators
+            if coordinator.device_id not in taken
+        ]
+
+    def _energy_notice(self) -> str:
+        """Return a warning when the daily energy sensors are off."""
+        entry = self._get_entry()
+        enabled = entry.options.get(
+            CONF_ENABLE_DAILY_ENERGY_SENSOR,
+            entry.data.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, DEFAULT_ENABLE_DAILY_ENERGY_SENSOR),
+        )
+        if enabled:
+            return ""
+        return (
+            "**The daily energy sensors are turned off, so a multisplitter has no "
+            "effect yet. Turn on \"Enable daily energy sensors\" in the options.**\n\n"
+        )
+
+    async def _async_step_form(
+        self,
+        step_id: str,
+        user_input: dict[str, Any] | None,
+        current_id: str | None = None,
+    ) -> config_entries.SubentryFlowResult:
+        """Show the form, or save it when valid."""
+        entry = self._get_entry()
+        errors: dict[str, str] = {}
+        defaults: dict[str, Any] = {"name": "", CONF_MULTISPLITTER_UNITS: []}
+        if current_id is not None:
+            subentry = entry.subentries[current_id]
+            defaults = {"name": subentry.title, **subentry.data}
+        if user_input is not None:
+            units = user_input.get(CONF_MULTISPLITTER_UNITS, [])
+            name = user_input.get("name", "").strip()
+            if len(units) < 2:
+                errors[CONF_MULTISPLITTER_UNITS] = "select_two_units"
+            else:
+                if not name:
+                    count = sum(
+                        1 for s in entry.subentries.values()
+                        if s.subentry_type == SUBENTRY_MULTISPLITTER
+                    )
+                    name = f"Multisplitter {count + 1}"
+                data = {CONF_MULTISPLITTER_UNITS: units}
+                if current_id is None:
+                    return self.async_create_entry(title=name, data=data)
+                return self.async_update_and_abort(
+                    entry, entry.subentries[current_id], title=name, data=data
+                )
+            defaults = {"name": name, CONF_MULTISPLITTER_UNITS: units}
+
+        return self.async_show_form(
+            step_id=step_id,
+            errors=errors,
+            description_placeholders={"energy_notice": self._energy_notice()},
+            data_schema=vol.Schema({
+                vol.Optional(
+                    "name", description={"suggested_value": defaults["name"]}
+                ): str,
+                vol.Required(
+                    CONF_MULTISPLITTER_UNITS,
+                    description={"suggested_value": defaults[CONF_MULTISPLITTER_UNITS]},
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=self._choices(current_id),
+                        multiple=True,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+            }),
+        )
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.SubentryFlowResult:
+        """Add a multisplitter."""
+        return await self._async_step_form("user", user_input)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.SubentryFlowResult:
+        """Change a multisplitter."""
+        return await self._async_step_form(
+            "reconfigure", user_input, self._get_reconfigure_subentry().subentry_id
         )

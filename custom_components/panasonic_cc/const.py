@@ -32,12 +32,10 @@ CONF_FORCE_ENABLE_NANOE = "force_enable_nanoe"
 DEFAULT_FORCE_ENABLE_NANOE = False
 CONF_AUTO_POWER_ON = "auto_power_on"
 DEFAULT_AUTO_POWER_ON = True
-# Indoor units that share one outdoor unit (multi-split): a list of groups,
-# each a list of device ids. Stored in the entry options.
-CONF_OUTDOOR_UNITS = "outdoor_units"
-# Fields of the grouping page in the options flow.
-CONF_OUTDOOR_UNIT_GROUP = "outdoor_unit"
-CONF_ADD_ANOTHER_GROUP = "add_another_group"
+# Indoor units that share one outdoor unit (a multisplitter). Each group is a
+# config subentry of this type; its data holds the ids of the indoor units.
+SUBENTRY_MULTISPLITTER = "multisplitter"
+CONF_MULTISPLITTER_UNITS = "units"
 
 # Service definitions
 SERVICE_SET_SWING_LR_MODE = "set_horizontal_swing_mode"
