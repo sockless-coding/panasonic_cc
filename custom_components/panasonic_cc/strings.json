@@ -70,18 +70,20 @@
       "step": {
         "user": {
           "title": "Add multisplitter",
-          "description": "A multisplitter is several indoor units connected to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that share one outdoor unit to show their energy once, on a multisplitter device. Units that always show the same daily energy usually share an outdoor unit. For a second outdoor unit, add another multisplitter.\n\n{energy_notice}",
+          "description": "A multisplitter is several indoor units connected to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that share one outdoor unit to show their energy once, on a multisplitter device. Units that always show the same daily energy usually share an outdoor unit. For a second outdoor unit, add another multisplitter.",
           "data": {
             "name": "Name (optional)",
-            "units": "Indoor units"
+            "units": "Indoor units",
+            "enable_daily_energy_sensor": "Enable daily energy sensors (required for the multisplitter energy)"
           }
         },
         "reconfigure": {
           "title": "Change multisplitter",
-          "description": "Select the indoor units that share one outdoor unit.\n\n{energy_notice}",
+          "description": "Select the indoor units that share one outdoor unit.",
           "data": {
             "name": "Name",
-            "units": "Indoor units"
+            "units": "Indoor units",
+            "enable_daily_energy_sensor": "Enable daily energy sensors (required for the multisplitter energy)"
           }
         }
       },

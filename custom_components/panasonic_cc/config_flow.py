@@ -527,18 +527,12 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
             if coordinator.device_id not in taken
         ]
 
-    def _energy_notice(self) -> str:
-        """Return a warning when the daily energy sensors are off."""
+    def _energy_enabled(self) -> bool:
+        """Return whether the daily energy sensors are on for the account."""
         entry = self._get_entry()
-        enabled = entry.options.get(
+        return entry.options.get(
             CONF_ENABLE_DAILY_ENERGY_SENSOR,
             entry.data.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, DEFAULT_ENABLE_DAILY_ENERGY_SENSOR),
-        )
-        if enabled:
-            return ""
-        return (
-            "**The daily energy sensors are turned off, so a multisplitter has no "
-            "effect yet. Turn on \"Enable daily energy sensors\" in the options.**\n\n"
         )
 
     async def _async_step_form(
@@ -550,10 +544,19 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
         """Show the form, or save it when valid."""
         entry = self._get_entry()
         errors: dict[str, str] = {}
-        defaults: dict[str, Any] = {"name": "", CONF_MULTISPLITTER_UNITS: []}
+        defaults: dict[str, Any] = {
+            "name": "",
+            CONF_MULTISPLITTER_UNITS: [],
+            CONF_ENABLE_DAILY_ENERGY_SENSOR: True,
+        }
         if current_id is not None:
             subentry = entry.subentries[current_id]
             defaults = {"name": subentry.title, **subentry.data}
+        # The energy of a multisplitter comes from the daily energy sensors,
+        # so the option is offered here and ticked unless the account has
+        # already decided against it.
+        if current_id is not None or self._energy_enabled():
+            defaults[CONF_ENABLE_DAILY_ENERGY_SENSOR] = self._energy_enabled()
         if user_input is not None:
             units = user_input.get(CONF_MULTISPLITTER_UNITS, [])
             name = user_input.get("name", "").strip()
@@ -567,17 +570,28 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
                     )
                     name = f"Multisplitter {count + 1}"
                 data = {CONF_MULTISPLITTER_UNITS: units}
+                energy = user_input.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, True)
+                if energy != self._energy_enabled():
+                    self.hass.config_entries.async_update_entry(
+                        entry,
+                        options={**entry.options, CONF_ENABLE_DAILY_ENERGY_SENSOR: energy},
+                    )
                 if current_id is None:
                     return self.async_create_entry(title=name, data=data)
                 return self.async_update_and_abort(
                     entry, entry.subentries[current_id], title=name, data=data
                 )
-            defaults = {"name": name, CONF_MULTISPLITTER_UNITS: units}
+            defaults = {
+                "name": name,
+                CONF_MULTISPLITTER_UNITS: units,
+                CONF_ENABLE_DAILY_ENERGY_SENSOR: user_input.get(
+                    CONF_ENABLE_DAILY_ENERGY_SENSOR, True
+                ),
+            }
 
         return self.async_show_form(
             step_id=step_id,
             errors=errors,
-            description_placeholders={"energy_notice": self._energy_notice()},
             data_schema=vol.Schema({
                 vol.Optional(
                     "name", description={"suggested_value": defaults["name"]}
@@ -592,6 +606,10 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),
+                vol.Optional(
+                    CONF_ENABLE_DAILY_ENERGY_SENSOR,
+                    default=defaults[CONF_ENABLE_DAILY_ENERGY_SENSOR],
+                ): bool,
             }),
         )
 

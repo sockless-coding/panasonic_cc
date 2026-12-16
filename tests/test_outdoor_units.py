@@ -111,12 +111,18 @@ async def test_subentry_flow_adds_multisplitters(hass: HomeAssistant) -> None:
         (entry.entry_id, SUBENTRY_MULTISPLITTER), context={"source": "user"}
     )
     assert result["step_id"] == "user"
-    # Energy sensors are off by default, so the form warns about it.
-    assert "turned off" in result["description_placeholders"]["energy_notice"]
+    # The energy option is on the form, ticked, so it can be enabled in this step.
+    energy_key = next(
+        key for key in result["data_schema"].schema if key == "enable_daily_energy_sensor"
+    )
+    assert energy_key.default() is True
+    assert entry.options.get("enable_daily_energy_sensor") is None
 
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {"name": "Upstairs", "units": ["a", "b"]}
+        result["flow_id"],
+        {"name": "Upstairs", "units": ["a", "b"], "enable_daily_energy_sensor": True},
     )
+    assert entry.options["enable_daily_energy_sensor"] is True
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Upstairs"
     assert result["data"] == {CONF_MULTISPLITTER_UNITS: ["a", "b"]}
