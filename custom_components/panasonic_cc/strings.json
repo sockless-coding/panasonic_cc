@@ -45,7 +45,7 @@
         }
       }
     },
-    "error": {
+    "error":{
       "no_devices": "No devices found. Please check your account and CFC app and try again.",
       "device_timeout": "Timeout connecting to the API.",
       "device_fail": "Unexpected error connecting to the API.",
@@ -64,9 +64,10 @@
   "options": {
     "step": {
       "init": {
+        "description": "Grouping indoor units that share an outdoor unit is on the next page. It needs the daily energy sensors and a restart of Home Assistant.",
         "data": {
           "force_outside_sensor": "Force outside sensor",
-          "enable_daily_energy_sensor": "Enable daily energy sensors (requires restart)",
+          "enable_daily_energy_sensor": "Enable daily energy sensors (required for shared outdoor units, requires restart)",
           "force_enable_nanoe": "Enable Nanoe switch for all devices (requires restart)",
           "use_panasonic_preset_names": "Use 'Quiet' and 'Powerful' instead of 'Eco' and 'Boost' Presets (requires restart)",
           "auto_power_on": "Automatically power on device when changing settings (requires restart)",
@@ -76,7 +77,7 @@
       },
       "outdoor_units": {
         "title": "Shared outdoor units",
-        "description": "Some systems connect several indoor units to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that share an outdoor unit to show their energy once, on an outdoor unit device. Leave a group empty if you do not need it. Requires the daily energy sensors and a restart.",
+        "description": "Some systems connect several indoor units to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that share an outdoor unit to show their energy once, on an outdoor unit device. Leave a group empty if you do not need it.\n\n{energy_notice}**Restart Home Assistant after saving** for the change to take effect.",
         "data": {
           "outdoor_unit_1": "Outdoor unit 1",
           "outdoor_unit_2": "Outdoor unit 2",
@@ -111,7 +112,7 @@
               "powerful": "Powerful"
             }
           },
-          "swing_mode": {
+          "swing_mode":{
             "state": {
               "Auto": "Auto",
               "Up": "Top",
@@ -122,7 +123,7 @@
               "Swing": "Swing"
             }
           },
-          "swing_horizontal_mode": {
+          "swing_horizontal_mode":{
             "state": {
               "Auto": "Auto",
               "Left": "Left",
@@ -132,7 +133,7 @@
               "Right": "Right"
             }
           },
-          "fan_mode": {
+          "fan_mode":{
             "state": {
               "Auto": "Auto",
               "Low": "Low",
@@ -146,7 +147,7 @@
       }
     },
     "select": {
-      "horizontal_swing": {
+      "horizontal_swing":{
         "state": {
           "Auto": "Auto",
           "Left": "Left",
@@ -156,7 +157,7 @@
           "Right": "Right"
         }
       },
-      "vertical_swing": {
+      "vertical_swing":{
         "state": {
           "Auto": "Auto",
           "Up": "Top",
@@ -179,78 +180,78 @@
   },
   "services": {
     "set_horizontal_swing_mode": {
-      "name": "Set the horizontal swing mode",
-      "description": "Set the horizontal swing mode for climate device.",
-      "fields": {
-        "entity_id": {
-          "name": "Entity id",
-          "description": "Name(s) of entities to change."
-        },
-        "swing_mode": {
-          "name": "Swing mode",
-          "description": "New horizontal swing mode."
+        "name": "Set the horizontal swing mode",
+        "description": "Set the horizontal swing mode for climate device.",
+        "fields": {
+            "entity_id": {
+                "name": "Entity id",
+                "description": "Name(s) of entities to change."
+            },
+            "swing_mode": {
+                "name": "Swing mode",
+                "description": "New horizontal swing mode."
+            }
         }
-      }
     },
     "set_weekly_timer_day": {
-      "name": "Set weekly timer day",
-      "description": "Replace the patterns of one or more days of an air conditioner's weekly timer. Saving also turns the weekly timer on unless enabled is false, like the Comfort Cloud app does.",
-      "fields": {
-        "weekdays": {
-          "name": "Weekdays",
-          "description": "Days to replace (monday ... sunday)."
-        },
-        "patterns": {
-          "name": "Patterns",
-          "description": "Up to 6 patterns, each with start_time (HH:MM) and optionally power (on/off), mode (auto/dry/cool/heat/fan, or nanoe_stand_alone/clothes_drying on units that have them), temperature and fan_speed (auto/low/low_mid/mid/high_mid/high). An empty list clears the days. Uses the same shape as the schedule attribute of the weekly timer switch."
-        },
-        "enabled": {
-          "name": "Enabled",
-          "description": "Whether the weekly timer should be on after saving."
+        "name": "Set weekly timer day",
+        "description": "Replace the patterns of one or more days of an air conditioner's weekly timer. Saving also turns the weekly timer on unless enabled is false, like the Comfort Cloud app does.",
+        "fields": {
+            "weekdays": {
+                "name": "Weekdays",
+                "description": "Days to replace (monday ... sunday)."
+            },
+            "patterns": {
+                "name": "Patterns",
+                "description": "Up to 6 patterns, each with start_time (HH:MM) and optionally power (on/off), mode (auto/dry/cool/heat/fan, or nanoe_stand_alone/clothes_drying on units that have them), temperature and fan_speed (auto/low/low_mid/mid/high_mid/high). An empty list clears the days. Uses the same shape as the schedule attribute of the weekly timer switch."
+            },
+            "enabled": {
+                "name": "Enabled",
+                "description": "Whether the weekly timer should be on after saving."
+            }
         }
-      }
     },
     "set_aquarea_weekly_timer_day": {
-      "name": "Set Aquarea weekly timer day",
-      "description": "Replace the patterns of one or more days of an Aquarea heat pump's weekly timer. Saving also turns the weekly timer on unless enabled is false, like the Comfort Cloud app does.",
-      "fields": {
-        "weekdays": {
-          "name": "Weekdays",
-          "description": "Days to replace (monday ... sunday)."
-        },
-        "patterns": {
-          "name": "Patterns",
-          "description": "Up to 6 patterns, each with start_time (HH:MM) and optionally mode (heat/cool/auto), zone1/zone2 (on/off) with zone1_heat/zone1_cool/zone2_heat/zone2_cool setpoints, and tank (on/off) with tank_temperature. Leave out zones or the tank the unit doesn't have. An empty list clears the days. Uses the same shape as the schedule attribute of the weekly timer switch."
-        },
-        "enabled": {
-          "name": "Enabled",
-          "description": "Whether the weekly timer should be on after saving."
+        "name": "Set Aquarea weekly timer day",
+        "description": "Replace the patterns of one or more days of an Aquarea heat pump's weekly timer. Saving also turns the weekly timer on unless enabled is false, like the Comfort Cloud app does.",
+        "fields": {
+            "weekdays": {
+                "name": "Weekdays",
+                "description": "Days to replace (monday ... sunday)."
+            },
+            "patterns": {
+                "name": "Patterns",
+                "description": "Up to 6 patterns, each with start_time (HH:MM) and optionally mode (heat/cool/auto), zone1/zone2 (on/off) with zone1_heat/zone1_cool/zone2_heat/zone2_cool setpoints, and tank (on/off) with tank_temperature. Leave out zones or the tank the unit doesn't have. An empty list clears the days. Uses the same shape as the schedule attribute of the weekly timer switch."
+            },
+            "enabled": {
+                "name": "Enabled",
+                "description": "Whether the weekly timer should be on after saving."
+            }
         }
-      }
     },
     "apply_aquarea_favorite_schedule": {
-      "name": "Apply Aquarea favorite schedule",
-      "description": "Replace an Aquarea unit's whole weekly timer with one of the favorite schedules saved in the Comfort Cloud app. The names are listed in the favorites attribute of the weekly timer switch. Saving also turns the weekly timer on unless enabled is false, like the app does.",
-      "fields": {
-        "name": {
-          "name": "Name",
-          "description": "Name of the favorite schedule, as saved in the app."
-        },
-        "enabled": {
-          "name": "Enabled",
-          "description": "Whether the weekly timer should be on after saving."
+        "name": "Apply Aquarea favorite schedule",
+        "description": "Replace an Aquarea unit's whole weekly timer with one of the favorite schedules saved in the Comfort Cloud app. The names are listed in the favorites attribute of the weekly timer switch. Saving also turns the weekly timer on unless enabled is false, like the app does.",
+        "fields": {
+            "name": {
+                "name": "Name",
+                "description": "Name of the favorite schedule, as saved in the app."
+            },
+            "enabled": {
+                "name": "Enabled",
+                "description": "Whether the weekly timer should be on after saving."
+            }
         }
-      }
     },
     "set_hws_weekly_schedule": {
-      "name": "Set hot water weekly schedule",
-      "description": "Replace the weekly schedule of a standalone hot water heat pump.",
-      "fields": {
-        "weekly_schedule": {
-          "name": "Weekly schedule",
-          "description": "List of days in the same shape as the weekly_schedule attribute of the water heater. Each day needs a weekday and a mode."
+        "name": "Set hot water weekly schedule",
+        "description": "Replace the weekly schedule of a standalone hot water heat pump.",
+        "fields": {
+            "weekly_schedule": {
+                "name": "Weekly schedule",
+                "description": "List of days in the same shape as the weekly_schedule attribute of the water heater. Each day needs a weekday and a mode."
+            }
         }
-      }
     }
   }
 }

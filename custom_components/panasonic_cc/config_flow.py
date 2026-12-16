@@ -457,8 +457,17 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 mode=SelectSelectorMode.DROPDOWN,
             )
         )
+        energy_enabled = self._options.get(
+            CONF_ENABLE_DAILY_ENERGY_SENSOR, DEFAULT_ENABLE_DAILY_ENERGY_SENSOR
+        )
+        energy_notice = "" if energy_enabled else (
+            "**The daily energy sensors are turned off, so grouping has no effect. "
+            "Close this dialog, turn on \"Enable daily energy sensors\" and open the "
+            "options again.**\n\n"
+        )
         return self.async_show_form(
             step_id="outdoor_units",
+            description_placeholders={"energy_notice": energy_notice},
             data_schema=vol.Schema({
                 vol.Optional(
                     name,

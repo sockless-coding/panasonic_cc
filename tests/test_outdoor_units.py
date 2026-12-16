@@ -103,6 +103,8 @@ async def test_options_flow_groups_units(hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     assert result["step_id"] == "outdoor_units"
+    # Energy sensors are off by default, so the page warns about it.
+    assert "turned off" in result["description_placeholders"]["energy_notice"]
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
