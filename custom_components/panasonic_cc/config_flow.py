@@ -549,7 +549,7 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
             if s.subentry_type == SUBENTRY_MULTISPLITTER
         )
         defaults: dict[str, Any] = {
-            "name": f"Multisplitter {count + 1}",
+            "name": "",
             CONF_MULTISPLITTER_UNITS: [],
             CONF_ENABLE_DAILY_ENERGY_SENSOR: True,
         }
