@@ -51,7 +51,8 @@ def build_outdoor_unit_groups(
     """Resolve the configured outdoor unit groups against the known devices.
 
     `configured` holds (subentry id, name, device ids) per multisplitter.
-    Returns (subentry id, group name, members) per group; the subentry id is
+    Returns (subentry id, device name, members) per group; the device name always
+    says Multisplitter; the subentry id is
     also the id of the outdoor unit device. Unknown device ids are
     ignored, a device belongs to the first group that lists it, and a group
     that is left with fewer than two members is dropped.
@@ -68,7 +69,8 @@ def build_outdoor_unit_groups(
         if len(members) < 2:
             used.difference_update(member.id for member in members)
             continue
-        groups.append((subentry_id, name, members))
+        device_name = name if "multisplitter" in name.lower() else f"{name} Multisplitter"
+        groups.append((subentry_id, device_name, members))
     return groups
 
 

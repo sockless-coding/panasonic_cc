@@ -47,7 +47,7 @@ def test_group_members_are_resolved() -> None:
     assert len(groups) == 1
     group_id, name, members = groups[0]
     assert group_id == "s1"
-    assert name == "Upstairs"
+    assert name == "Upstairs Multisplitter"
     assert [member.id for member in members] == ["b", "a", "c"]
 
 
@@ -71,7 +71,7 @@ def test_device_joins_only_the_first_group() -> None:
         ["a", "b"],
         ["c", "d"],
     ]
-    assert [name for _, name, _ in groups] == ["One", "Three"]
+    assert [name for _, name, _ in groups] == ["One Multisplitter", "Three Multisplitter"]
 
 
 def test_outdoor_unit_coordinator_is_its_own_device(hass: HomeAssistant) -> None:
@@ -312,3 +312,10 @@ def test_entities_are_added_under_their_multisplitter(hass: HomeAssistant) -> No
 
     assert (["a", "one"], {"config_subentry_id": "one"}) in calls
     assert (["d"], {}) in calls
+
+
+def test_device_name_is_not_repeated() -> None:
+    """A name that already says multisplitter is kept as it is."""
+    groups = build_outdoor_unit_groups([("s1", "Multisplitter 2", ["a", "b"])], DEVICES)
+
+    assert groups[0][1] == "Multisplitter 2"
