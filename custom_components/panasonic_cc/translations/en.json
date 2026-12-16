@@ -83,7 +83,8 @@
           "data": {
             "name": "Name",
             "units": "Indoor units",
-            "enable_daily_energy_sensor": "Enable daily energy sensors (required for the multisplitter energy)"
+            "enable_daily_energy_sensor": "Enable daily energy sensors (required for the multisplitter energy)",
+            "remove_multisplitter": "Remove this multisplitter (the indoor units are kept)"
           }
         }
       },
@@ -91,7 +92,8 @@
         "select_two_units": "Select at least two indoor units."
       },
       "abort": {
-        "reconfigure_successful": "Multisplitter updated."
+        "reconfigure_successful": "Multisplitter updated.",
+        "multisplitter_removed": "Multisplitter removed. The indoor units are kept."
       }
     }
   },

@@ -9,6 +9,7 @@ from aiohttp import ClientError
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
@@ -28,6 +29,7 @@ from .const import (
     CONF_FORCE_ENABLE_NANOE,
     CONF_FORCE_OUTSIDE_SENSOR,
     CONF_MULTISPLITTER_UNITS,
+    CONF_REMOVE_MULTISPLITTER,
     CONF_USE_PANASONIC_PRESET_NAMES,
     DATA_COORDINATORS,
     DEFAULT_AUTO_POWER_ON,
@@ -39,6 +41,7 @@ from .const import (
     DOMAIN,
     SUBENTRY_MULTISPLITTER,
 )
+from .subentries import move_device
 from .token_storage import async_remove_token_file, get_token_file
 
 _LOGGER = logging.getLogger(__name__)
@@ -535,6 +538,22 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
             entry.data.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, DEFAULT_ENABLE_DAILY_ENERGY_SENSOR),
         )
 
+    def _release_units(self, subentry_id: str) -> None:
+        """Move the indoor units out of a multisplitter before it is removed.
+
+        Home Assistant deletes the devices and entities of a removed subentry.
+        The indoor units must survive that, so they go back to the account
+        first. The outdoor unit device is left to be removed with it.
+        """
+        entry = self._get_entry()
+        device_registry = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+            if device.config_subentry_id != subentry_id:
+                continue
+            if (DOMAIN, subentry_id) in device.identifiers:
+                continue  # the outdoor unit device
+            move_device(device_registry, device, entry.entry_id, None)
+
     async def _async_step_form(
         self,
         step_id: str,
@@ -564,6 +583,10 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
         if user_input is not None:
             units = user_input.get(CONF_MULTISPLITTER_UNITS, [])
             name = user_input.get("name", "").strip()
+            if current_id is not None and user_input.get(CONF_REMOVE_MULTISPLITTER):
+                self._release_units(current_id)
+                self.hass.config_entries.async_remove_subentry(entry, current_id)
+                return self.async_abort(reason="multisplitter_removed")
             if len(units) < 2:
                 errors[CONF_MULTISPLITTER_UNITS] = "select_two_units"
             else:
@@ -610,6 +633,11 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
                     CONF_ENABLE_DAILY_ENERGY_SENSOR,
                     default=defaults[CONF_ENABLE_DAILY_ENERGY_SENSOR],
                 ): bool,
+                **(
+                    {vol.Optional(CONF_REMOVE_MULTISPLITTER, default=False): bool}
+                    if current_id is not None
+                    else {}
+                ),
             }),
         )
 

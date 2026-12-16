@@ -321,3 +321,107 @@ def test_device_name_is_not_repeated() -> None:
     groups = build_outdoor_unit_groups([("s1", "Multisplitter 2", ["a", "b"])], DEVICES)
 
     assert groups[0][1] == "Multisplitter 2"
+
+
+async def test_removing_a_multisplitter_keeps_the_indoor_units(
+    hass: HomeAssistant,
+) -> None:
+    """Home Assistant deletes what a subentry owns, so the units are moved out first."""
+    from homeassistant.config_entries import ConfigSubentryData
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    entry = _entry_with_devices(
+        hass,
+        subentries_data=[
+            ConfigSubentryData(
+                data={CONF_MULTISPLITTER_UNITS: ["a", "b"]},
+                subentry_id="one",
+                subentry_type=SUBENTRY_MULTISPLITTER,
+                title="Upstairs",
+                unique_id=None,
+            )
+        ],
+    )
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    members = {}
+    for device_id in ("a", "b", "one"):
+        device = devices.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            config_subentry_id="one",
+            identifiers={(DOMAIN, device_id)},
+            name=device_id,
+        )
+        members[device_id] = entities.async_get_or_create(
+            "sensor",
+            DOMAIN,
+            f"{device_id}-temp",
+            config_entry=entry,
+            config_subentry_id="one",
+            device_id=device.id,
+        ).entity_id
+
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_MULTISPLITTER),
+        context={"source": "reconfigure", "subentry_id": "one"},
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {"units": ["a", "b"], "remove_multisplitter": True},
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "multisplitter_removed"
+    assert "one" not in entry.subentries
+    for device_id in ("a", "b"):
+        device = devices.async_get_device_by_identifier(
+            (DOMAIN, device_id), entry.entry_id
+        )
+        assert device is not None and device.config_subentry_id is None
+        assert entities.async_get(members[device_id]) is not None
+    # The outdoor unit device goes with the multisplitter
+    assert devices.async_get_device_by_identifier((DOMAIN, "one"), entry.entry_id) is None
+
+
+async def test_moving_a_device_into_a_multisplitter_keeps_its_entities(
+    hass: HomeAssistant,
+) -> None:
+    """Existing units join a multisplitter without losing their entities."""
+    from homeassistant.config_entries import ConfigSubentryData
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    from custom_components.panasonic_cc.subentries import register_device
+
+    entry = _entry_with_devices(
+        hass,
+        subentries_data=[
+            ConfigSubentryData(
+                data={CONF_MULTISPLITTER_UNITS: ["a", "b"]},
+                subentry_id="one",
+                subentry_type=SUBENTRY_MULTISPLITTER,
+                title="Upstairs",
+                unique_id=None,
+            )
+        ],
+    )
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    device = devices.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, "a")}, name="a"
+    )
+    entity = entities.async_get_or_create(
+        "sensor", DOMAIN, "a-temp", config_entry=entry, device_id=device.id
+    )
+    entities.async_update_entity(entity.entity_id, name="My own name")
+
+    register_device(
+        devices, entry.entry_id, "one", identifiers={(DOMAIN, "a")}, name="a"
+    )
+
+    device = devices.async_get_device_by_identifier((DOMAIN, "a"), entry.entry_id)
+    assert device.config_subentry_id == "one"
+    kept = entities.async_get(entity.entity_id)
+    assert kept is not None
+    assert kept.config_subentry_id == "one"
+    assert kept.name == "My own name"

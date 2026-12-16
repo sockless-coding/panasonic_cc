@@ -23,6 +23,7 @@ from ..const import (
     DOMAIN,
     MANUFACTURER,
 )
+from ..subentries import register_device
 from .const import DATA_COORDINATORS, ENERGY_COORDINATORS, WEEKLY_TIMER_COORDINATORS
 from .coordinator import (
     PanasonicDeviceCoordinator,
@@ -161,9 +162,10 @@ async def async_setup_panasonic(
     if enable_daily_energy_sensor:
         # The outdoor unit devices come first so the indoor units can point to them
         for group_id, group_name, members in outdoor_groups:
-            outdoor_device = device_registry.async_get_or_create(
-                config_entry_id=entry.entry_id,
-                config_subentry_id=group_id,
+            outdoor_device = register_device(
+                device_registry,
+                entry.entry_id,
+                group_id,
                 identifiers={(DOMAIN, group_id)},
                 name=group_name,
                 manufacturer=MANUFACTURER,
@@ -173,9 +175,10 @@ async def async_setup_panasonic(
             for member in members:
                 via_outdoor_unit[member.id] = outdoor_device.id
     for coordinator in data_coordinators:
-        device_registry.async_get_or_create(
-            config_entry_id=entry.entry_id,
-            config_subentry_id=subentry_by_device.get(coordinator.device_id),
+        register_device(
+            device_registry,
+            entry.entry_id,
+            subentry_by_device.get(coordinator.device_id),
             identifiers={(DOMAIN, coordinator.device_id)},
             name=coordinator._device_info.name,
             manufacturer=MANUFACTURER,
