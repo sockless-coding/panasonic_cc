@@ -8,6 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv, entity_platform
 
+from .subentries import with_multisplitters
 from .panasonic.const import SERVICE_SET_WEEKLY_TIMER_DAY
 from .panasonic.switch import (
     WEEKLY_TIMER_FAN_SPEEDS,
@@ -66,7 +67,9 @@ async def async_setup_entry(
     async_add_entities: Any,
 ) -> None:
     """Set up the switch entities for Panasonic, Aquarea and HWS."""
-    await panasonic_setup(hass, entry, async_add_entities)
+    await panasonic_setup(
+        hass, entry, with_multisplitters(hass, async_add_entities)
+    )
     await aquarea_setup(hass, entry, async_add_entities)
     await hws_setup(hass, entry, async_add_entities)
 

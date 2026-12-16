@@ -6,6 +6,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
+from .subentries import with_multisplitters
 from .panasonic.button import async_setup_entry as panasonic_setup
 from .aquarea.button import async_setup_entry as aquarea_setup
 
@@ -16,5 +17,7 @@ async def async_setup_entry(
     async_add_entities: Any,
 ) -> None:
     """Set up the button entities for both Panasonic and Aquarea."""
-    await panasonic_setup(hass, entry, async_add_entities)
+    await panasonic_setup(
+        hass, entry, with_multisplitters(hass, async_add_entities)
+    )
     await aquarea_setup(hass, entry, async_add_entities)

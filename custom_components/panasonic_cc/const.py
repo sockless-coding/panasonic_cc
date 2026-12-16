@@ -36,6 +36,8 @@ DEFAULT_AUTO_POWER_ON = True
 # config subentry of this type; its data holds the ids of the indoor units.
 SUBENTRY_MULTISPLITTER = "multisplitter"
 CONF_MULTISPLITTER_UNITS = "units"
+# hass.data[DOMAIN] key: device id (indoor or outdoor unit) -> subentry id
+MULTISPLITTER_SUBENTRIES = "multisplitter_subentries"
 
 # Service definitions
 SERVICE_SET_SWING_LR_MODE = "set_horizontal_swing_mode"

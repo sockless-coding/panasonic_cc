@@ -42,30 +42,30 @@ def test_no_groups_configured() -> None:
 
 def test_group_members_are_resolved() -> None:
     """A group lists the devices it names, in the configured order."""
-    groups = build_outdoor_unit_groups([("Upstairs", ["b", "a", "c"])], DEVICES)
+    groups = build_outdoor_unit_groups([("s1", "Upstairs", ["b", "a", "c"])], DEVICES)
 
     assert len(groups) == 1
     group_id, name, members = groups[0]
-    assert group_id == "outdoor-a"
+    assert group_id == "s1"
     assert name == "Upstairs"
     assert [member.id for member in members] == ["b", "a", "c"]
 
 
 def test_unknown_devices_are_ignored() -> None:
     """Devices that are gone from the account are skipped."""
-    groups = build_outdoor_unit_groups([("G", ["a", "gone", "b"])], DEVICES)
+    groups = build_outdoor_unit_groups([("s1", "G", ["a", "gone", "b"])], DEVICES)
 
     assert [member.id for member in groups[0][2]] == ["a", "b"]
 
 
 def test_group_needs_two_members() -> None:
     """A single unit is not a shared outdoor unit."""
-    assert build_outdoor_unit_groups([("G", ["a"]), ("H", ["b", "gone"])], DEVICES) == []
+    assert build_outdoor_unit_groups([("s1", "G", ["a"]), ("s2", "H", ["b", "gone"])], DEVICES) == []
 
 
 def test_device_joins_only_the_first_group() -> None:
     """A device listed twice stays in the first group."""
-    groups = build_outdoor_unit_groups([("One", ["a", "b"]), ("Two", ["b", "c"]), ("Three", ["c", "d"])], DEVICES)
+    groups = build_outdoor_unit_groups([("s1", "One", ["a", "b"]), ("s2", "Two", ["b", "c"]), ("s3", "Three", ["c", "d"])], DEVICES)
 
     assert [[member.id for member in members] for _, _, members in groups] == [
         ["a", "b"],
@@ -79,11 +79,11 @@ def test_outdoor_unit_coordinator_is_its_own_device(hass: HomeAssistant) -> None
     api = MagicMock()
     api.app_version = "1.0.0"
     coordinator = PanasonicOutdoorUnitEnergyCoordinator(
-        hass, {}, api, DEVICES[0], "outdoor-a", "Outdoor unit 1"
+        hass, {}, api, DEVICES[0], "one", "Outdoor unit 1"
     )
 
-    assert coordinator.device_id == "outdoor-a"
-    assert coordinator.device_info["identifiers"] == {(DOMAIN, "outdoor-a")}
+    assert coordinator.device_id == "one"
+    assert coordinator.device_info["identifiers"] == {(DOMAIN, "one")}
     assert coordinator.device_info["name"] == "Outdoor unit 1"
     assert "Outdoor unit 1" in coordinator.name
 
@@ -265,15 +265,44 @@ async def test_setup_creates_one_energy_coordinator_per_outdoor_unit(
         hass.data.setdefault(DOMAIN, {})
         _, energy = await async_setup_panasonic(hass, entry, api)
 
-    assert [coordinator.device_id for coordinator in energy] == ["d", "outdoor-a"]
+    assert [coordinator.device_id for coordinator in energy] == ["d", "one"]
     assert energy[1].source == "a"
     assert hass.data[DOMAIN][ENERGY_COORDINATORS] == energy
 
     registry = dr.async_get(hass)
-    outdoor = registry.async_get_device_by_identifier((DOMAIN, "outdoor-a"), entry.entry_id)
+    outdoor = registry.async_get_device_by_identifier((DOMAIN, "one"), entry.entry_id)
     assert outdoor is not None
     for member in ("a", "b", "c"):
         device = registry.async_get_device_by_identifier((DOMAIN, member), entry.entry_id)
         assert device.via_device_id == outdoor.id
     living_room = registry.async_get_device_by_identifier((DOMAIN, "d"), entry.entry_id)
     assert living_room.via_device_id is None
+
+    # The members and the outdoor unit are listed under the multisplitter
+    assert outdoor.config_subentry_id == "one"
+    for member in ("a", "b", "c"):
+        device = registry.async_get_device_by_identifier((DOMAIN, member), entry.entry_id)
+        assert device.config_subentry_id == "one"
+    assert living_room.config_subentry_id is None
+
+
+def test_entities_are_added_under_their_multisplitter(hass: HomeAssistant) -> None:
+    """Entities of grouped units are added with the subentry, others without."""
+    from custom_components.panasonic_cc.const import MULTISPLITTER_SUBENTRIES
+    from custom_components.panasonic_cc.subentries import with_multisplitters
+
+    hass.data[DOMAIN] = {MULTISPLITTER_SUBENTRIES: {"a": "one", "one": "one"}}
+    calls = []
+
+    def fake_add(entities, update_before_add=False, **kwargs):
+        calls.append(([e.id for e in entities], kwargs))
+
+    def entity(device_id):
+        return SimpleNamespace(
+            id=device_id, device_info={"identifiers": {(DOMAIN, device_id)}}
+        )
+
+    with_multisplitters(hass, fake_add)([entity("a"), entity("d"), entity("one")])
+
+    assert (["a", "one"], {"config_subentry_id": "one"}) in calls
+    assert (["d"], {}) in calls
