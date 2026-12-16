@@ -27,6 +27,8 @@ from .const import (
     CONF_ENERGY_FETCH_INTERVAL,
     CONF_FORCE_ENABLE_NANOE,
     CONF_FORCE_OUTSIDE_SENSOR,
+    CONF_ADD_ANOTHER_GROUP,
+    CONF_OUTDOOR_UNIT_GROUP,
     CONF_OUTDOOR_UNITS,
     CONF_USE_PANASONIC_PRESET_NAMES,
     DATA_COORDINATORS,
@@ -37,7 +39,6 @@ from .const import (
     DEFAULT_FORCE_ENABLE_NANOE,
     DEFAULT_USE_PANASONIC_PRESET_NAMES,
     DOMAIN,
-    MAX_OUTDOOR_UNIT_GROUPS,
 )
 from .token_storage import async_remove_token_file, get_token_file
 
@@ -428,6 +429,12 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         """Initialize options flow."""
         self._config_entry = config_entry
         self._options: dict[str, Any] = {}
+        self._groups: list[list[str]] = []
+
+    def _free_choices(self) -> list[SelectOptionDict]:
+        """Return the air conditioners that are not in a group yet."""
+        used = {device_id for group in self._groups for device_id in group}
+        return [choice for choice in self._device_choices() if choice["value"] not in used]
 
     def _device_choices(self) -> list[SelectOptionDict]:
         """Return the air conditioners that can be put in an outdoor unit group."""
@@ -440,19 +447,28 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
     async def async_step_outdoor_units(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Let the user group indoor units that share one outdoor unit."""
-        field_names = [f"outdoor_unit_{n}" for n in range(1, MAX_OUTDOOR_UNIT_GROUPS + 1)]
+        """Let the user group indoor units that share one outdoor unit.
+
+        One group is entered per page; ticking "add another group" shows the
+        page again for the next group, so the number of groups is not limited.
+        """
         if user_input is not None:
-            groups = [user_input[name] for name in field_names if len(user_input.get(name, [])) >= 2]
+            selected = user_input.get(CONF_OUTDOOR_UNIT_GROUP, [])
+            if len(selected) >= 2:
+                self._groups.append(selected)
+            if user_input.get(CONF_ADD_ANOTHER_GROUP) and len(self._free_choices()) >= 2:
+                return await self.async_step_outdoor_units()
             return self.async_create_entry(
                 title="",
-                data={**self._options, CONF_OUTDOOR_UNITS: groups},
+                data={**self._options, CONF_OUTDOOR_UNITS: self._groups},
             )
 
         saved = self._config_entry.options.get(CONF_OUTDOOR_UNITS, [])
+        position = len(self._groups)
+        suggested = saved[position] if position < len(saved) else []
         selector = SelectSelector(
             SelectSelectorConfig(
-                options=self._device_choices(),
+                options=self._free_choices(),
                 multiple=True,
                 mode=SelectSelectorMode.DROPDOWN,
             )
@@ -467,13 +483,19 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         )
         return self.async_show_form(
             step_id="outdoor_units",
-            description_placeholders={"energy_notice": energy_notice},
+            description_placeholders={
+                "energy_notice": energy_notice,
+                "group_number": str(position + 1),
+            },
             data_schema=vol.Schema({
                 vol.Optional(
-                    name,
-                    description={"suggested_value": saved[index] if index < len(saved) else []},
-                ): selector
-                for index, name in enumerate(field_names)
+                    CONF_OUTDOOR_UNIT_GROUP,
+                    description={"suggested_value": suggested},
+                ): selector,
+                vol.Optional(
+                    CONF_ADD_ANOTHER_GROUP,
+                    default=position + 1 < len(saved),
+                ): bool,
             }),
         )
 

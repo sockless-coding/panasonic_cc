@@ -108,11 +108,19 @@ async def test_options_flow_groups_units(hass: HomeAssistant) -> None:
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"outdoor_unit_1": ["a", "b", "c"], "outdoor_unit_2": ["d"]},
+        {"outdoor_unit": ["a", "b"], "add_another_group": True},
+    )
+    # A second group page opens and no longer offers the grouped units.
+    assert result["step_id"] == "outdoor_units"
+    offered = [o["value"] for o in result["data_schema"].schema["outdoor_unit"].config["options"]]
+    assert "a" not in offered and "b" not in offered
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"outdoor_unit": ["c", "d"]}
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_OUTDOOR_UNITS] == [["a", "b", "c"]]
+    assert result["data"][CONF_OUTDOOR_UNITS] == [["a", "b"], ["c", "d"]]
 
 
 async def test_options_flow_skips_grouping_with_one_device(

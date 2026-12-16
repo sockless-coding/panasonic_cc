@@ -76,12 +76,11 @@
         }
       },
       "outdoor_units": {
-        "title": "Shared outdoor units",
-        "description": "Some systems connect several indoor units to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that share an outdoor unit to show their energy once, on an outdoor unit device. Leave a group empty if you do not need it.\n\n{energy_notice}**Restart Home Assistant after saving** for the change to take effect.",
+        "title": "Shared outdoor units (group {group_number})",
+        "description": "Some systems connect several indoor units to one outdoor unit. The cloud reports the energy use of the whole outdoor unit for each of them. Select the indoor units that are connected to the same outdoor unit to show their energy once, on an outdoor unit device. Units on different outdoor units go in separate groups: tick \"Add another group\" for each extra outdoor unit. Leave the selection empty if you have no shared outdoor unit. Units that always show the same daily energy usually share an outdoor unit.\n\n{energy_notice}**Restart Home Assistant after saving** for the change to take effect.",
         "data": {
-          "outdoor_unit_1": "Outdoor unit 1",
-          "outdoor_unit_2": "Outdoor unit 2",
-          "outdoor_unit_3": "Outdoor unit 3"
+          "outdoor_unit": "Indoor units that share one outdoor unit",
+          "add_another_group": "Add another group"
         }
       }
     }
