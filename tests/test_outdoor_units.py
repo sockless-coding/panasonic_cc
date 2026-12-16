@@ -116,6 +116,8 @@ async def test_subentry_flow_adds_multisplitters(hass: HomeAssistant) -> None:
         key for key in result["data_schema"].schema if key == "enable_daily_energy_sensor"
     )
     assert energy_key.default() is True
+    name_key = next(key for key in result["data_schema"].schema if key == "name")
+    assert name_key.description == {"suggested_value": "Multisplitter 1"}
     assert entry.options.get("enable_daily_energy_sensor") is None
 
     result = await hass.config_entries.subentries.async_configure(

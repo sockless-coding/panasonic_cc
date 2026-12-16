@@ -544,8 +544,12 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
         """Show the form, or save it when valid."""
         entry = self._get_entry()
         errors: dict[str, str] = {}
+        count = sum(
+            1 for s in entry.subentries.values()
+            if s.subentry_type == SUBENTRY_MULTISPLITTER
+        )
         defaults: dict[str, Any] = {
-            "name": "",
+            "name": f"Multisplitter {count + 1}",
             CONF_MULTISPLITTER_UNITS: [],
             CONF_ENABLE_DAILY_ENERGY_SENSOR: True,
         }
@@ -564,10 +568,6 @@ class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
                 errors[CONF_MULTISPLITTER_UNITS] = "select_two_units"
             else:
                 if not name:
-                    count = sum(
-                        1 for s in entry.subentries.values()
-                        if s.subentry_type == SUBENTRY_MULTISPLITTER
-                    )
                     name = f"Multisplitter {count + 1}"
                 data = {CONF_MULTISPLITTER_UNITS: units}
                 energy = user_input.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, True)
