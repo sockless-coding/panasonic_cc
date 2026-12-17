@@ -45,7 +45,7 @@
       "step": {
         "user": {
           "title": "Ajouter un multisplit",
-          "description": "Un multisplit est une unité extérieure qui dessert plusieurs unités intérieures. Le cloud indique la consommation d'énergie de toute l'unité extérieure pour chaque unité intérieure. Sélectionnez les unités intérieures raccordées à ce multisplit pour afficher leur énergie une seule fois, sur l'appareil multisplit. Les unités intérieures qui affichent toujours la même énergie quotidienne partagent généralement un multisplit. Pour un deuxième multisplit, ajoutez-le séparément.",
+          "description": "Un multisplit est une unité extérieure qui dessert plusieurs unités intérieures. Le cloud indique la consommation d'énergie de toute l'unité extérieure pour chaque unité intérieure. Sélectionnez les unités intérieures raccordées à ce multisplit pour afficher leur énergie une seule fois, sur l'appareil multisplit.",
           "data": {
             "name": "Nom, par exemple l'étage ou la maison (facultatif)",
             "units": "Unités intérieures",

@@ -45,7 +45,7 @@
       "step": {
         "user": {
           "title": "Dodaj multisplit",
-          "description": "Multisplit to jednostka zewnętrzna obsługująca kilka jednostek wewnętrznych. Chmura podaje dla każdej jednostki wewnętrznej zużycie energii całej jednostki zewnętrznej. Wybierz jednostki wewnętrzne podłączone do tego multisplitu, aby pokazać ich energię raz, na urządzeniu multisplit. Jednostki wewnętrzne, które zawsze pokazują takie samo dzienne zużycie, zwykle należą do tego samego multisplitu. Drugi multisplit dodaj osobno.",
+          "description": "Multisplit to jednostka zewnętrzna obsługująca kilka jednostek wewnętrznych. Chmura podaje dla każdej jednostki wewnętrznej zużycie energii całej jednostki zewnętrznej. Wybierz jednostki wewnętrzne podłączone do tego multisplitu, aby pokazać ich energię raz, na urządzeniu multisplit.",
           "data": {
             "name": "Nazwa, na przykład piętro lub dom (opcjonalnie)",
             "units": "Jednostki wewnętrzne",

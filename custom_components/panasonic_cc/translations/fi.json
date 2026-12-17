@@ -8,7 +8,7 @@
       "step": {
         "user": {
           "title": "Lisää multisplitter",
-          "description": "Multisplitter on ulkoyksikkö, johon voi liittää useita sisäyksiköitä. Pilvi ilmoittaa koko ulkoyksikön energiankulutuksen jokaiselle sisäyksikölle. Valitse tähän multisplitteriin liitetyt sisäyksiköt, niin niiden energia näytetään kerran multisplitter-laitteella. Sisäyksiköt, joiden päivittäinen energia on aina sama, kuuluvat yleensä samaan multisplitteriin. Lisää toinen multisplitter erikseen.",
+          "description": "Multisplitter on ulkoyksikkö, johon voi liittää useita sisäyksiköitä. Pilvi ilmoittaa koko ulkoyksikön energiankulutuksen jokaiselle sisäyksikölle. Valitse tähän multisplitteriin liitetyt sisäyksiköt, niin niiden energia näytetään kerran multisplitter-laitteella.",
           "data": {
             "name": "Nimi, esimerkiksi kerros tai talo (valinnainen)",
             "units": "Sisäyksiköt",

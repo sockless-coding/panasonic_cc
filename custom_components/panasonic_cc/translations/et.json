@@ -69,7 +69,7 @@
       "step": {
         "user": {
           "title": "Lisa multisplit",
-          "description": "Multisplit on välisseade, mis teenindab mitut siseseadet. Pilv teatab iga siseseadme jaoks kogu välisseadme energiatarbimise. Vali sellesse multisplit-i ühendatud siseseadmed, et nende energiat näidataks üks kord multisplit-seadmel. Siseseadmed, mis näitavad alati sama päevast energiakulu, kuuluvad tavaliselt samasse multisplit-i. Teise multisplit-i lisa eraldi.",
+          "description": "Multisplit on välisseade, mis teenindab mitut siseseadet. Pilv teatab iga siseseadme jaoks kogu välisseadme energiatarbimise. Vali sellesse multisplit-i ühendatud siseseadmed, et nende energiat näidataks üks kord multisplit-seadmel.",
           "data": {
             "name": "Nimi, näiteks korrus või maja (valikuline)",
             "units": "Siseseadmed",
