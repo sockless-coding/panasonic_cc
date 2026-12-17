@@ -318,6 +318,7 @@ data:
 ### Energy sensors
 - **Energy sensors missing or not updating**: make sure **Enable daily energy sensors** is on in the options. Energy values reset every day.
 - **Current power looks wrong**: current power is extrapolated from the daily energy reading, so it isn't an instantaneous measurement.
+- **Several units report the same energy**: on a multi-split system the cloud can report the consumption of the whole outdoor unit for each indoor unit. On the integration page, press **Add multisplitter** and select the indoor units connected to that multisplitter (an outdoor unit that serves several indoor units); add each multisplitter separately. Their energy sensors are then created once, on a multisplitter device, and the indoor units stay separately controllable. The form includes **Enable daily energy sensors**, which the multisplitter energy needs. The integration reloads when you save. The per-unit energy sensors of grouped units are no longer created, so remove them from the Energy dashboard and add the multisplitter sensor instead.
 
 ### Reporting a problem
 Open an [issue](https://github.com/sockless-coding/panasonic_cc/issues) and attach the integration's diagnostics: **Settings → Devices & services → Panasonic Comfort Cloud → ⋮ → Download diagnostics**.

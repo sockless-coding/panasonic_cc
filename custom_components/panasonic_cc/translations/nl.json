@@ -36,6 +36,42 @@
       "reauth_successful": "Opnieuw authenticeren gelukt."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Multisplit toevoegen"
+      },
+      "entry_type": "Multisplit",
+      "step": {
+        "user": {
+          "title": "Multisplit toevoegen",
+          "description": "Een multisplit is een buitenunit die meerdere binnenunits bedient. De cloud meldt voor elke binnenunit het energieverbruik van de hele buitenunit. Selecteer de binnenunits die op deze multisplit zijn aangesloten om hun energie één keer te tonen, op het multisplit-apparaat.",
+          "data": {
+            "name": "Naam, bijvoorbeeld de verdieping of het huis (optioneel)",
+            "units": "Binnenunits",
+            "enable_daily_energy_sensor": "Dagelijkse energiesensoren inschakelen (vereist voor de multisplit-energie)"
+          }
+        },
+        "reconfigure": {
+          "title": "Multisplit wijzigen",
+          "description": "Selecteer de binnenunits die op deze multisplit zijn aangesloten.",
+          "data": {
+            "name": "Naam",
+            "units": "Binnenunits",
+            "enable_daily_energy_sensor": "Dagelijkse energiesensoren inschakelen (vereist voor de multisplit-energie)",
+            "remove_multisplitter": "Deze multisplit verwijderen (de binnenunits blijven behouden)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Selecteer minstens twee binnenunits."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplit bijgewerkt.",
+        "multisplitter_removed": "Multisplit verwijderd. De binnenunits blijven behouden."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

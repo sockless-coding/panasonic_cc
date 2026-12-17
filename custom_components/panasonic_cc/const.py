@@ -32,6 +32,14 @@ CONF_FORCE_ENABLE_NANOE = "force_enable_nanoe"
 DEFAULT_FORCE_ENABLE_NANOE = False
 CONF_AUTO_POWER_ON = "auto_power_on"
 DEFAULT_AUTO_POWER_ON = True
+# Indoor units that share one outdoor unit (a multisplitter). Each group is a
+# config subentry of this type; its data holds the ids of the indoor units.
+SUBENTRY_MULTISPLITTER = "multisplitter"
+CONF_MULTISPLITTER_UNITS = "units"
+# Transient form field on the change form: remove the multisplitter, not stored.
+CONF_REMOVE_MULTISPLITTER = "remove_multisplitter"
+# hass.data[DOMAIN] key: device id (indoor or outdoor unit) -> subentry id
+MULTISPLITTER_SUBENTRIES = "multisplitter_subentries"
 
 # Service definitions
 SERVICE_SET_SWING_LR_MODE = "set_horizontal_swing_mode"

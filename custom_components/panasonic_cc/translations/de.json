@@ -36,6 +36,42 @@
         "reauth_successful": "Neuauthentifizierung erfolgreich."
       }
     },
+    "config_subentries": {
+      "multisplitter": {
+        "initiate_flow": {
+          "user": "Multisplit-Gerät hinzufügen"
+        },
+        "entry_type": "Multisplit-Gerät",
+        "step": {
+          "user": {
+            "title": "Multisplit-Gerät hinzufügen",
+            "description": "Ein Multisplit-Gerät ist ein Außengerät, das mehrere Innengeräte versorgt. Die Cloud meldet für jedes Innengerät den Energieverbrauch des gesamten Außengeräts. Wähle die an dieses Multisplit-Gerät angeschlossenen Innengeräte, um ihre Energie einmal auf dem Multisplit-Gerät anzuzeigen.",
+            "data": {
+              "name": "Name, zum Beispiel Etage oder Haus (optional)",
+              "units": "Innengeräte",
+              "enable_daily_energy_sensor": "Tägliche Energiesensoren aktivieren (für die Multisplit-Energie erforderlich)"
+            }
+          },
+          "reconfigure": {
+            "title": "Multisplit-Gerät ändern",
+            "description": "Wähle die an dieses Multisplit-Gerät angeschlossenen Innengeräte.",
+            "data": {
+              "name": "Name",
+              "units": "Innengeräte",
+              "enable_daily_energy_sensor": "Tägliche Energiesensoren aktivieren (für die Multisplit-Energie erforderlich)",
+              "remove_multisplitter": "Dieses Multisplit-Gerät entfernen (die Innengeräte bleiben erhalten)"
+            }
+          }
+        },
+        "error": {
+          "select_two_units": "Wähle mindestens zwei Innengeräte."
+        },
+        "abort": {
+          "reconfigure_successful": "Multisplit-Gerät aktualisiert.",
+          "multisplitter_removed": "Multisplit-Gerät entfernt. Die Innengeräte bleiben erhalten."
+        }
+      }
+    },
     "options": {
       "step": {
         "init": {

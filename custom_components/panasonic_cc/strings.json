@@ -61,6 +61,42 @@
       "reconfigure_successful": "Re-configuration was successful."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Add multisplitter"
+      },
+      "entry_type": "Multisplitter",
+      "step": {
+        "user": {
+          "title": "Add multisplitter",
+          "description": "A multisplitter is an outdoor unit that serves several indoor units. The cloud reports the energy use of the whole outdoor unit for each indoor unit. Select the indoor units connected to this multisplitter to show their energy once, on the multisplitter device.",
+          "data": {
+            "name": "Name, for example the floor or house (optional)",
+            "units": "Indoor units",
+            "enable_daily_energy_sensor": "Enable daily energy sensors (required for the multisplitter energy)"
+          }
+        },
+        "reconfigure": {
+          "title": "Change multisplitter",
+          "description": "Select the indoor units connected to this multisplitter.",
+          "data": {
+            "name": "Name",
+            "units": "Indoor units",
+            "enable_daily_energy_sensor": "Enable daily energy sensors (required for the multisplitter energy)",
+            "remove_multisplitter": "Remove this multisplitter (the indoor units are kept)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Select at least two indoor units."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplitter updated.",
+        "multisplitter_removed": "Multisplitter removed. The indoor units are kept."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

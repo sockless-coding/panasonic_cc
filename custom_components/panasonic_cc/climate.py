@@ -10,6 +10,7 @@ from homeassistant.helpers import config_validation as cv, entity_platform
 
 from .const import DOMAIN, SERVICE_SET_SWING_LR_MODE
 
+from .subentries import with_multisplitters
 from .panasonic.climate import async_setup_entry as panasonic_setup
 from .aquarea.climate import async_setup_entry as aquarea_setup
 
@@ -20,7 +21,9 @@ async def async_setup_entry(
     async_add_entities: Any,
 ) -> None:
     """Set up the climate entities for both Panasonic and Aquarea."""
-    await panasonic_setup(hass, entry, async_add_entities)
+    await panasonic_setup(
+        hass, entry, with_multisplitters(hass, async_add_entities)
+    )
     await aquarea_setup(hass, entry, async_add_entities)
 
     platform = entity_platform.current_platform.get()

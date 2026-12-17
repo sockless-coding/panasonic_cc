@@ -18,6 +18,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.loader import async_get_integration
 
 from .const import (
+    CONF_MULTISPLITTER_UNITS,
+    SUBENTRY_MULTISPLITTER,
     CONF_AUTO_POWER_ON,
     CONF_DEVICE_FETCH_INTERVAL,
     CONF_ENABLE_DAILY_ENERGY_SENSOR,
@@ -127,6 +129,24 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+def _multisplitter_signature(entry: ConfigEntry) -> tuple[bool | None, list]:
+    """Return what the multisplitters depend on, to see when it changes.
+
+    That is the multisplitters themselves and, when there are any, whether the
+    daily energy sensors are on.
+    """
+    groups = sorted(
+        (subentry.title, sorted(subentry.data.get(CONF_MULTISPLITTER_UNITS, [])))
+        for subentry in entry.subentries.values()
+        if subentry.subentry_type == SUBENTRY_MULTISPLITTER
+    )
+    energy = entry.options.get(
+        CONF_ENABLE_DAILY_ENERGY_SENSOR,
+        entry.data.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, DEFAULT_ENABLE_DAILY_ENERGY_SENSOR),
+    )
+    return (energy if groups else None, groups)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Panasonic Comfort Cloud from a config entry."""
     hass.data.setdefault(DOMAIN, {})
@@ -193,6 +213,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # Forward setup to all platforms (thin router files delegate to each slice)
     await hass.config_entries.async_forward_entry_setups(entry, COMPONENT_TYPES)
+
+    # Reload when a multisplitter is added, changed or removed (or the energy
+    # sensors are switched with one present), so it takes effect without a
+    # restart. Other option changes keep their behaviour.
+    multisplitters = _multisplitter_signature(entry)
+
+    async def _async_reload_on_multisplitter_change(
+        hass: HomeAssistant, changed: ConfigEntry
+    ) -> None:
+        if _multisplitter_signature(changed) != multisplitters:
+            await hass.config_entries.async_reload(changed.entry_id)
+
+    entry.async_on_unload(
+        entry.add_update_listener(_async_reload_on_multisplitter_change)
+    )
 
     return True
 

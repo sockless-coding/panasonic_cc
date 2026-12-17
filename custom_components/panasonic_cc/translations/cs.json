@@ -36,6 +36,42 @@
       "reauth_successful": "Opětovné ověření bylo úspěšné."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Přidat multisplit"
+      },
+      "entry_type": "Multisplit",
+      "step": {
+        "user": {
+          "title": "Přidat multisplit",
+          "description": "Multisplit je venkovní jednotka, která obsluhuje několik vnitřních jednotek. Cloud hlásí pro každou vnitřní jednotku spotřebu energie celé venkovní jednotky. Vyberte vnitřní jednotky připojené k tomuto multisplitu, aby se jejich energie zobrazila jednou, na zařízení multisplit.",
+          "data": {
+            "name": "Název, například patro nebo dům (volitelné)",
+            "units": "Vnitřní jednotky",
+            "enable_daily_energy_sensor": "Povolit denní senzory energie (vyžadováno pro energii multisplitu)"
+          }
+        },
+        "reconfigure": {
+          "title": "Změnit multisplit",
+          "description": "Vyberte vnitřní jednotky připojené k tomuto multisplitu.",
+          "data": {
+            "name": "Název",
+            "units": "Vnitřní jednotky",
+            "enable_daily_energy_sensor": "Povolit denní senzory energie (vyžadováno pro energii multisplitu)",
+            "remove_multisplitter": "Odebrat tento multisplit (vnitřní jednotky zůstanou zachovány)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Vyberte alespoň dvě vnitřní jednotky."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplit aktualizován.",
+        "multisplitter_removed": "Multisplit odebrán. Vnitřní jednotky zůstaly zachovány."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

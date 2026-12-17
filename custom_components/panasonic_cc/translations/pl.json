@@ -36,6 +36,42 @@
       "reauth_successful": "Ponowne uwierzytelnienie zakończone sukcesem."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Dodaj multisplit"
+      },
+      "entry_type": "Multisplit",
+      "step": {
+        "user": {
+          "title": "Dodaj multisplit",
+          "description": "Multisplit to jednostka zewnętrzna obsługująca kilka jednostek wewnętrznych. Chmura podaje dla każdej jednostki wewnętrznej zużycie energii całej jednostki zewnętrznej. Wybierz jednostki wewnętrzne podłączone do tego multisplitu, aby pokazać ich energię raz, na urządzeniu multisplit.",
+          "data": {
+            "name": "Nazwa, na przykład piętro lub dom (opcjonalnie)",
+            "units": "Jednostki wewnętrzne",
+            "enable_daily_energy_sensor": "Włącz dzienne czujniki energii (wymagane dla energii multisplitu)"
+          }
+        },
+        "reconfigure": {
+          "title": "Zmień multisplit",
+          "description": "Wybierz jednostki wewnętrzne podłączone do tego multisplitu.",
+          "data": {
+            "name": "Nazwa",
+            "units": "Jednostki wewnętrzne",
+            "enable_daily_energy_sensor": "Włącz dzienne czujniki energii (wymagane dla energii multisplitu)",
+            "remove_multisplitter": "Usuń ten multisplit (jednostki wewnętrzne zostaną zachowane)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Wybierz co najmniej dwie jednostki wewnętrzne."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplit zaktualizowany.",
+        "multisplitter_removed": "Multisplit usunięty. Jednostki wewnętrzne zostały zachowane."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

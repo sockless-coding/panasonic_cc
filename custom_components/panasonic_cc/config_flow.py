@@ -9,7 +9,14 @@ from aiohttp import ClientError
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from aio_panasonic_comfort_cloud import ApiClient, MFARequiredError
 from aio_panasonic_comfort_cloud.exceptions import AgreementNotAcceptedError
@@ -21,7 +28,10 @@ from .const import (
     CONF_ENERGY_FETCH_INTERVAL,
     CONF_FORCE_ENABLE_NANOE,
     CONF_FORCE_OUTSIDE_SENSOR,
+    CONF_MULTISPLITTER_UNITS,
+    CONF_REMOVE_MULTISPLITTER,
     CONF_USE_PANASONIC_PRESET_NAMES,
+    DATA_COORDINATORS,
     DEFAULT_AUTO_POWER_ON,
     DEFAULT_DEVICE_FETCH_INTERVAL,
     DEFAULT_ENABLE_DAILY_ENERGY_SENSOR,
@@ -29,7 +39,9 @@ from .const import (
     DEFAULT_FORCE_ENABLE_NANOE,
     DEFAULT_USE_PANASONIC_PRESET_NAMES,
     DOMAIN,
+    SUBENTRY_MULTISPLITTER,
 )
+from .subentries import move_device
 from .token_storage import async_remove_token_file, get_token_file
 
 _LOGGER = logging.getLogger(__name__)
@@ -57,6 +69,14 @@ class FlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         # step and the "agreements" step.
         self._pending_api: ApiClient | None = None
         self._pending_agreements: list[dict[str, Any]] | None = None
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: config_entries.ConfigEntry
+    ) -> dict[str, type[config_entries.ConfigSubentryFlow]]:
+        """Return the subentry types: one per multisplitter."""
+        return {SUBENTRY_MULTISPLITTER: MultisplitterSubentryFlow}
 
     @staticmethod
     @callback
@@ -478,4 +498,159 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                     ),
                 ): vol.All(vol.Coerce(int), vol.Range(min=10, max=600)),
             }),
+        )
+
+
+class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
+    """Add or change a multisplitter: an outdoor unit that serves several indoor units.
+
+    On such a system the cloud reports the energy use of the whole outdoor
+    unit for every indoor unit. A multisplitter shows that energy once, on its
+    own device, instead of once per indoor unit.
+    """
+
+    def _taken_by_others(self, current_id: str | None) -> set[str]:
+        """Return the indoor units that belong to another multisplitter."""
+        entry = self._get_entry()
+        return {
+            device_id
+            for subentry_id, subentry in entry.subentries.items()
+            if subentry.subentry_type == SUBENTRY_MULTISPLITTER
+            and subentry_id != current_id
+            for device_id in subentry.data.get(CONF_MULTISPLITTER_UNITS, [])
+        }
+
+    def _choices(self, current_id: str | None) -> list[SelectOptionDict]:
+        """Return the air conditioners that can still join this multisplitter."""
+        taken = self._taken_by_others(current_id)
+        coordinators = self.hass.data.get(DOMAIN, {}).get(DATA_COORDINATORS, [])
+        return [
+            SelectOptionDict(value=coordinator.device_id, label=coordinator._device_info.name)
+            for coordinator in coordinators
+            if coordinator.device_id not in taken
+        ]
+
+    def _energy_enabled(self) -> bool:
+        """Return whether the daily energy sensors are on for the account."""
+        entry = self._get_entry()
+        return entry.options.get(
+            CONF_ENABLE_DAILY_ENERGY_SENSOR,
+            entry.data.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, DEFAULT_ENABLE_DAILY_ENERGY_SENSOR),
+        )
+
+    def _release_units(self, subentry_id: str) -> None:
+        """Move the indoor units out of a multisplitter before it is removed.
+
+        Home Assistant deletes the devices and entities of a removed subentry.
+        The indoor units must survive that, so they go back to the account
+        first. The outdoor unit device is left to be removed with it.
+        """
+        entry = self._get_entry()
+        device_registry = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+            if device.config_subentry_id != subentry_id:
+                continue
+            if (DOMAIN, subentry_id) in device.identifiers:
+                continue  # the outdoor unit device
+            move_device(device_registry, device, entry.entry_id, None)
+
+    async def _async_step_form(
+        self,
+        step_id: str,
+        user_input: dict[str, Any] | None,
+        current_id: str | None = None,
+    ) -> config_entries.SubentryFlowResult:
+        """Show the form, or save it when valid."""
+        entry = self._get_entry()
+        errors: dict[str, str] = {}
+        count = sum(
+            1 for s in entry.subentries.values()
+            if s.subentry_type == SUBENTRY_MULTISPLITTER
+        )
+        defaults: dict[str, Any] = {
+            "name": "",
+            CONF_MULTISPLITTER_UNITS: [],
+            CONF_ENABLE_DAILY_ENERGY_SENSOR: True,
+        }
+        if current_id is not None:
+            subentry = entry.subentries[current_id]
+            defaults = {"name": subentry.title, **subentry.data}
+        # The energy of a multisplitter comes from the daily energy sensors,
+        # so the option is offered here and ticked unless the account has
+        # already decided against it.
+        if current_id is not None or self._energy_enabled():
+            defaults[CONF_ENABLE_DAILY_ENERGY_SENSOR] = self._energy_enabled()
+        if user_input is not None:
+            units = user_input.get(CONF_MULTISPLITTER_UNITS, [])
+            name = user_input.get("name", "").strip()
+            if current_id is not None and user_input.get(CONF_REMOVE_MULTISPLITTER):
+                self._release_units(current_id)
+                self.hass.config_entries.async_remove_subentry(entry, current_id)
+                return self.async_abort(reason="multisplitter_removed")
+            if len(units) < 2:
+                errors[CONF_MULTISPLITTER_UNITS] = "select_two_units"
+            else:
+                if not name:
+                    name = f"Multisplitter {count + 1}"
+                data = {CONF_MULTISPLITTER_UNITS: units}
+                energy = user_input.get(CONF_ENABLE_DAILY_ENERGY_SENSOR, True)
+                if energy != self._energy_enabled():
+                    self.hass.config_entries.async_update_entry(
+                        entry,
+                        options={**entry.options, CONF_ENABLE_DAILY_ENERGY_SENSOR: energy},
+                    )
+                if current_id is None:
+                    return self.async_create_entry(title=name, data=data)
+                return self.async_update_and_abort(
+                    entry, entry.subentries[current_id], title=name, data=data
+                )
+            defaults = {
+                "name": name,
+                CONF_MULTISPLITTER_UNITS: units,
+                CONF_ENABLE_DAILY_ENERGY_SENSOR: user_input.get(
+                    CONF_ENABLE_DAILY_ENERGY_SENSOR, True
+                ),
+            }
+
+        return self.async_show_form(
+            step_id=step_id,
+            errors=errors,
+            data_schema=vol.Schema({
+                vol.Optional(
+                    "name", description={"suggested_value": defaults["name"]}
+                ): str,
+                vol.Required(
+                    CONF_MULTISPLITTER_UNITS,
+                    description={"suggested_value": defaults[CONF_MULTISPLITTER_UNITS]},
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=self._choices(current_id),
+                        multiple=True,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_ENABLE_DAILY_ENERGY_SENSOR,
+                    default=defaults[CONF_ENABLE_DAILY_ENERGY_SENSOR],
+                ): bool,
+                **(
+                    {vol.Optional(CONF_REMOVE_MULTISPLITTER, default=False): bool}
+                    if current_id is not None
+                    else {}
+                ),
+            }),
+        )
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.SubentryFlowResult:
+        """Add a multisplitter."""
+        return await self._async_step_form("user", user_input)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.SubentryFlowResult:
+        """Change a multisplitter."""
+        return await self._async_step_form(
+            "reconfigure", user_input, self._get_reconfigure_subentry().subentry_id
         )
