@@ -1,0 +1,38 @@
+{
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Lisää multisplitter"
+      },
+      "entry_type": "Multisplitter",
+      "step": {
+        "user": {
+          "title": "Lisää multisplitter",
+          "description": "Multisplitter tarkoittaa useita sisäyksiköitä, jotka on liitetty yhteen ulkoyksikköön. Pilvi ilmoittaa koko ulkoyksikön energiankulutuksen jokaiselle niistä. Valitse sisäyksiköt, jotka jakavat ulkoyksikön, niin niiden energia näytetään kerran multisplitter-laitteella. Yksiköt, joiden päivittäinen energia on aina sama, jakavat yleensä ulkoyksikön. Lisää toinen multisplitter toista ulkoyksikköä varten.",
+          "data": {
+            "name": "Nimi, esimerkiksi kerros tai talo (valinnainen)",
+            "units": "Sisäyksiköt",
+            "enable_daily_energy_sensor": "Ota päivittäiset energia-anturit käyttöön (vaaditaan multisplitterin energiaan)"
+          }
+        },
+        "reconfigure": {
+          "title": "Muuta multisplitteriä",
+          "description": "Valitse sisäyksiköt, jotka jakavat ulkoyksikön.",
+          "data": {
+            "name": "Nimi",
+            "units": "Sisäyksiköt",
+            "enable_daily_energy_sensor": "Ota päivittäiset energia-anturit käyttöön (vaaditaan multisplitterin energiaan)",
+            "remove_multisplitter": "Poista tämä multisplitter (sisäyksiköt säilyvät)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Valitse vähintään kaksi sisäyksikköä."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplitter päivitetty.",
+        "multisplitter_removed": "Multisplitter poistettu. Sisäyksiköt säilyvät."
+      }
+    }
+  }
+}

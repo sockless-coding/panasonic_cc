@@ -36,6 +36,42 @@
         "reauth_successful": "Neuauthentifizierung erfolgreich."
       }
     },
+    "config_subentries": {
+      "multisplitter": {
+        "initiate_flow": {
+          "user": "Multisplit-Gerät hinzufügen"
+        },
+        "entry_type": "Multisplit-Gerät",
+        "step": {
+          "user": {
+            "title": "Multisplit-Gerät hinzufügen",
+            "description": "Ein Multisplit-Gerät besteht aus mehreren Innengeräten, die an ein Außengerät angeschlossen sind. Die Cloud meldet für jedes von ihnen den Energieverbrauch des gesamten Außengeräts. Wähle die Innengeräte, die sich ein Außengerät teilen, um ihre Energie einmal auf einem Multisplit-Gerät anzuzeigen. Geräte, die immer denselben Tagesverbrauch zeigen, teilen sich meist ein Außengerät. Füge für ein zweites Außengerät ein weiteres Multisplit-Gerät hinzu.",
+            "data": {
+              "name": "Name, zum Beispiel Etage oder Haus (optional)",
+              "units": "Innengeräte",
+              "enable_daily_energy_sensor": "Tägliche Energiesensoren aktivieren (für die Multisplit-Energie erforderlich)"
+            }
+          },
+          "reconfigure": {
+            "title": "Multisplit-Gerät ändern",
+            "description": "Wähle die Innengeräte, die sich ein Außengerät teilen.",
+            "data": {
+              "name": "Name",
+              "units": "Innengeräte",
+              "enable_daily_energy_sensor": "Tägliche Energiesensoren aktivieren (für die Multisplit-Energie erforderlich)",
+              "remove_multisplitter": "Dieses Multisplit-Gerät entfernen (die Innengeräte bleiben erhalten)"
+            }
+          }
+        },
+        "error": {
+          "select_two_units": "Wähle mindestens zwei Innengeräte."
+        },
+        "abort": {
+          "reconfigure_successful": "Multisplit-Gerät aktualisiert.",
+          "multisplitter_removed": "Multisplit-Gerät entfernt. Die Innengeräte bleiben erhalten."
+        }
+      }
+    },
     "options": {
       "step": {
         "init": {

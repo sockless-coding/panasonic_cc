@@ -60,6 +60,42 @@
       "reauth_successful": "Uuesti autentimine õnnestus."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Lisa multisplit"
+      },
+      "entry_type": "Multisplit",
+      "step": {
+        "user": {
+          "title": "Lisa multisplit",
+          "description": "Multisplit on mitu siseseadet, mis on ühendatud ühe välisseadmega. Pilv teatab igaühe jaoks kogu välisseadme energiatarbimise. Vali siseseadmed, mis jagavad ühte välisseadet, et nende energiat näidataks üks kord multisplit-seadmel. Seadmed, mis näitavad alati sama päevast energiakulu, jagavad tavaliselt välisseadet. Teise välisseadme jaoks lisa veel üks multisplit.",
+          "data": {
+            "name": "Nimi, näiteks korrus või maja (valikuline)",
+            "units": "Siseseadmed",
+            "enable_daily_energy_sensor": "Luba päevased energiaandurid (vajalik multisplit-i energia jaoks)"
+          }
+        },
+        "reconfigure": {
+          "title": "Muuda multisplit-i",
+          "description": "Vali siseseadmed, mis jagavad ühte välisseadet.",
+          "data": {
+            "name": "Nimi",
+            "units": "Siseseadmed",
+            "enable_daily_energy_sensor": "Luba päevased energiaandurid (vajalik multisplit-i energia jaoks)",
+            "remove_multisplitter": "Eemalda see multisplit (siseseadmed jäävad alles)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Vali vähemalt kaks siseseadet."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplit uuendatud.",
+        "multisplitter_removed": "Multisplit eemaldatud. Siseseadmed jäävad alles."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

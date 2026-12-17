@@ -36,6 +36,42 @@
       "reauth_successful": "Nyautentisering vellykket."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Legg til multisplit"
+      },
+      "entry_type": "Multisplit",
+      "step": {
+        "user": {
+          "title": "Legg til multisplit",
+          "description": "En multisplit er flere innendørsenheter koblet til én utendørsenhet. Skyen rapporterer energiforbruket til hele utendørsenheten for hver av dem. Velg innendørsenhetene som deler én utendørsenhet for å vise energien deres én gang, på en multisplit-enhet. Enheter som alltid viser samme daglige energi, deler vanligvis utendørsenhet. For en andre utendørsenhet legger du til en ny multisplit.",
+          "data": {
+            "name": "Navn, for eksempel etasje eller hus (valgfritt)",
+            "units": "Innendørsenheter",
+            "enable_daily_energy_sensor": "Aktiver daglige energisensorer (kreves for multisplit-energien)"
+          }
+        },
+        "reconfigure": {
+          "title": "Endre multisplit",
+          "description": "Velg innendørsenhetene som deler én utendørsenhet.",
+          "data": {
+            "name": "Navn",
+            "units": "Innendørsenheter",
+            "enable_daily_energy_sensor": "Aktiver daglige energisensorer (kreves for multisplit-energien)",
+            "remove_multisplitter": "Fjern denne multisplitten (innendørsenhetene beholdes)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Velg minst to innendørsenheter."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplit oppdatert.",
+        "multisplitter_removed": "Multisplit fjernet. Innendørsenhetene beholdes."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

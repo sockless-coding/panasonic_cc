@@ -36,6 +36,42 @@
       "reauth_successful": "Riconnessione avvenuta con successo."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Aggiungi multisplit"
+      },
+      "entry_type": "Multisplit",
+      "step": {
+        "user": {
+          "title": "Aggiungi multisplit",
+          "description": "Un multisplit è un insieme di unità interne collegate a un'unità esterna. Il cloud riporta il consumo energetico dell'intera unità esterna per ciascuna di esse. Seleziona le unità interne che condividono un'unità esterna per mostrarne l'energia una sola volta, su un dispositivo multisplit. Le unità che mostrano sempre la stessa energia giornaliera di solito condividono l'unità esterna. Per una seconda unità esterna, aggiungi un altro multisplit.",
+          "data": {
+            "name": "Nome, ad esempio il piano o la casa (facoltativo)",
+            "units": "Unità interne",
+            "enable_daily_energy_sensor": "Attiva i sensori di energia giornaliera (necessario per l'energia del multisplit)"
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica multisplit",
+          "description": "Seleziona le unità interne che condividono un'unità esterna.",
+          "data": {
+            "name": "Nome",
+            "units": "Unità interne",
+            "enable_daily_energy_sensor": "Attiva i sensori di energia giornaliera (necessario per l'energia del multisplit)",
+            "remove_multisplitter": "Rimuovi questo multisplit (le unità interne vengono mantenute)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Seleziona almeno due unità interne."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplit aggiornato.",
+        "multisplitter_removed": "Multisplit rimosso. Le unità interne vengono mantenute."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {

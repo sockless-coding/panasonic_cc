@@ -36,6 +36,42 @@
       "reauth_successful": "Återautentisering lyckades."
     }
   },
+  "config_subentries": {
+    "multisplitter": {
+      "initiate_flow": {
+        "user": "Lägg till multisplitter"
+      },
+      "entry_type": "Multisplitter",
+      "step": {
+        "user": {
+          "title": "Lägg till multisplitter",
+          "description": "En multisplitter är flera inomhusenheter kopplade till en utomhusenhet. Molnet rapporterar energiförbrukningen för hela utomhusenheten för var och en av dem. Välj de inomhusenheter som delar en utomhusenhet för att visa deras energi en gång, på en multisplitter-enhet. Enheter som alltid visar samma dagliga energi delar oftast utomhusenhet. Lägg till ytterligare en multisplitter för en andra utomhusenhet.",
+          "data": {
+            "name": "Namn, till exempel våning eller hus (valfritt)",
+            "units": "Inomhusenheter",
+            "enable_daily_energy_sensor": "Aktivera dagliga energisensorer (krävs för multisplitterns energi)"
+          }
+        },
+        "reconfigure": {
+          "title": "Ändra multisplitter",
+          "description": "Välj de inomhusenheter som delar en utomhusenhet.",
+          "data": {
+            "name": "Namn",
+            "units": "Inomhusenheter",
+            "enable_daily_energy_sensor": "Aktivera dagliga energisensorer (krävs för multisplitterns energi)",
+            "remove_multisplitter": "Ta bort denna multisplitter (inomhusenheterna behålls)"
+          }
+        }
+      },
+      "error": {
+        "select_two_units": "Välj minst två inomhusenheter."
+      },
+      "abort": {
+        "reconfigure_successful": "Multisplittern uppdaterad.",
+        "multisplitter_removed": "Multisplittern borttagen. Inomhusenheterna behålls."
+      }
+    }
+  },
   "options": {
     "step": {
       "init": {
