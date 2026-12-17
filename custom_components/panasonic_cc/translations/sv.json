@@ -45,7 +45,7 @@
       "step": {
         "user": {
           "title": "Lägg till multisplitter",
-          "description": "En multisplitter är flera inomhusenheter kopplade till en utomhusenhet. Molnet rapporterar energiförbrukningen för hela utomhusenheten för var och en av dem. Välj de inomhusenheter som delar en utomhusenhet för att visa deras energi en gång, på en multisplitter-enhet. Enheter som alltid visar samma dagliga energi delar oftast utomhusenhet. Lägg till ytterligare en multisplitter för en andra utomhusenhet.",
+          "description": "En multisplitter är en utomhusenhet som försörjer flera inomhusenheter. Molnet rapporterar energiförbrukningen för hela utomhusenheten för varje inomhusenhet. Välj de inomhusenheter som är anslutna till denna multisplitter för att visa deras energi en gång, på multisplitter-enheten. Inomhusenheter som alltid visar samma dagliga energi delar oftast multisplitter. Lägg till en andra multisplitter separat.",
           "data": {
             "name": "Namn, till exempel våning eller hus (valfritt)",
             "units": "Inomhusenheter",
@@ -54,7 +54,7 @@
         },
         "reconfigure": {
           "title": "Ändra multisplitter",
-          "description": "Välj de inomhusenheter som delar en utomhusenhet.",
+          "description": "Välj de inomhusenheter som är anslutna till denna multisplitter.",
           "data": {
             "name": "Namn",
             "units": "Inomhusenheter",

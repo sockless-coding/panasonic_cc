@@ -45,7 +45,7 @@
         "step": {
           "user": {
             "title": "Multisplit-Gerät hinzufügen",
-            "description": "Ein Multisplit-Gerät besteht aus mehreren Innengeräten, die an ein Außengerät angeschlossen sind. Die Cloud meldet für jedes von ihnen den Energieverbrauch des gesamten Außengeräts. Wähle die Innengeräte, die sich ein Außengerät teilen, um ihre Energie einmal auf einem Multisplit-Gerät anzuzeigen. Geräte, die immer denselben Tagesverbrauch zeigen, teilen sich meist ein Außengerät. Füge für ein zweites Außengerät ein weiteres Multisplit-Gerät hinzu.",
+            "description": "Ein Multisplit-Gerät ist ein Außengerät, das mehrere Innengeräte versorgt. Die Cloud meldet für jedes Innengerät den Energieverbrauch des gesamten Außengeräts. Wähle die an dieses Multisplit-Gerät angeschlossenen Innengeräte, um ihre Energie einmal auf dem Multisplit-Gerät anzuzeigen. Innengeräte, die immer denselben Tagesverbrauch zeigen, gehören meist zum selben Multisplit-Gerät. Ein zweites Multisplit-Gerät fügst du separat hinzu.",
             "data": {
               "name": "Name, zum Beispiel Etage oder Haus (optional)",
               "units": "Innengeräte",
@@ -54,7 +54,7 @@
           },
           "reconfigure": {
             "title": "Multisplit-Gerät ändern",
-            "description": "Wähle die Innengeräte, die sich ein Außengerät teilen.",
+            "description": "Wähle die an dieses Multisplit-Gerät angeschlossenen Innengeräte.",
             "data": {
               "name": "Name",
               "units": "Innengeräte",

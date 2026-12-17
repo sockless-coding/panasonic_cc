@@ -45,7 +45,7 @@
       "step": {
         "user": {
           "title": "Multisplit toevoegen",
-          "description": "Een multisplit is een aantal binnenunits dat op één buitenunit is aangesloten. De cloud meldt voor elk van hen het energieverbruik van de hele buitenunit. Selecteer de binnenunits die één buitenunit delen om hun energie één keer te tonen, op een multisplit-apparaat. Units die altijd hetzelfde dagelijkse verbruik tonen, delen meestal een buitenunit. Voeg voor een tweede buitenunit nog een multisplit toe.",
+          "description": "Een multisplit is een buitenunit die meerdere binnenunits bedient. De cloud meldt voor elke binnenunit het energieverbruik van de hele buitenunit. Selecteer de binnenunits die op deze multisplit zijn aangesloten om hun energie één keer te tonen, op het multisplit-apparaat. Binnenunits die altijd hetzelfde dagelijkse verbruik tonen, delen meestal een multisplit. Voeg een tweede multisplit apart toe.",
           "data": {
             "name": "Naam, bijvoorbeeld de verdieping of het huis (optioneel)",
             "units": "Binnenunits",
@@ -54,7 +54,7 @@
         },
         "reconfigure": {
           "title": "Multisplit wijzigen",
-          "description": "Selecteer de binnenunits die één buitenunit delen.",
+          "description": "Selecteer de binnenunits die op deze multisplit zijn aangesloten.",
           "data": {
             "name": "Naam",
             "units": "Binnenunits",

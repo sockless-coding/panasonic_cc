@@ -502,7 +502,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
 
 class MultisplitterSubentryFlow(config_entries.ConfigSubentryFlow):
-    """Add or change a multisplitter: indoor units that share one outdoor unit.
+    """Add or change a multisplitter: an outdoor unit that serves several indoor units.
 
     On such a system the cloud reports the energy use of the whole outdoor
     unit for every indoor unit. A multisplitter shows that energy once, on its

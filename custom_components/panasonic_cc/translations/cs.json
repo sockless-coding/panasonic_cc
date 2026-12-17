@@ -45,7 +45,7 @@
       "step": {
         "user": {
           "title": "Přidat multisplit",
-          "description": "Multisplit je několik vnitřních jednotek připojených k jedné venkovní jednotce. Cloud hlásí pro každou z nich spotřebu energie celé venkovní jednotky. Vyberte vnitřní jednotky sdílející jednu venkovní jednotku, aby se jejich energie zobrazila jednou, na zařízení multisplit. Jednotky, které vždy ukazují stejnou denní spotřebu, obvykle sdílejí venkovní jednotku. Pro druhou venkovní jednotku přidejte další multisplit.",
+          "description": "Multisplit je venkovní jednotka, která obsluhuje několik vnitřních jednotek. Cloud hlásí pro každou vnitřní jednotku spotřebu energie celé venkovní jednotky. Vyberte vnitřní jednotky připojené k tomuto multisplitu, aby se jejich energie zobrazila jednou, na zařízení multisplit. Vnitřní jednotky, které vždy ukazují stejnou denní spotřebu, obvykle sdílejí multisplit. Druhý multisplit přidejte samostatně.",
           "data": {
             "name": "Název, například patro nebo dům (volitelné)",
             "units": "Vnitřní jednotky",
@@ -54,7 +54,7 @@
         },
         "reconfigure": {
           "title": "Změnit multisplit",
-          "description": "Vyberte vnitřní jednotky sdílející jednu venkovní jednotku.",
+          "description": "Vyberte vnitřní jednotky připojené k tomuto multisplitu.",
           "data": {
             "name": "Název",
             "units": "Vnitřní jednotky",

@@ -45,7 +45,7 @@
       "step": {
         "user": {
           "title": "Legg til multisplit",
-          "description": "En multisplit er flere innendørsenheter koblet til én utendørsenhet. Skyen rapporterer energiforbruket til hele utendørsenheten for hver av dem. Velg innendørsenhetene som deler én utendørsenhet for å vise energien deres én gang, på en multisplit-enhet. Enheter som alltid viser samme daglige energi, deler vanligvis utendørsenhet. For en andre utendørsenhet legger du til en ny multisplit.",
+          "description": "En multisplit er en utendørsenhet som betjener flere innendørsenheter. Skyen rapporterer energiforbruket til hele utendørsenheten for hver innendørsenhet. Velg innendørsenhetene som er koblet til denne multisplitten for å vise energien deres én gang, på multisplit-enheten. Innendørsenheter som alltid viser samme daglige energi, deler vanligvis multisplit. Legg til en andre multisplit separat.",
           "data": {
             "name": "Navn, for eksempel etasje eller hus (valgfritt)",
             "units": "Innendørsenheter",
@@ -54,7 +54,7 @@
         },
         "reconfigure": {
           "title": "Endre multisplit",
-          "description": "Velg innendørsenhetene som deler én utendørsenhet.",
+          "description": "Velg innendørsenhetene som er koblet til denne multisplitten.",
           "data": {
             "name": "Navn",
             "units": "Innendørsenheter",
